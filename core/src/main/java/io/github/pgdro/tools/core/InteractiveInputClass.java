@@ -71,6 +71,9 @@ public final class InteractiveInputClass {
                 prjProperties[1],
                 prjProperties[2]);
         LogExposureClass.LOGGER.info(strFeedback);
+        final String strFeedback2 = String.format("Log Level set is: %s",
+                System.getProperty("myapp.log.level"));
+        LogExposureClass.LOGGER.info(strFeedback2);
         LogExposureClass.LOGGER.info(strFeedbackLines);
     }
 
