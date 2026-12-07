@@ -40,23 +40,6 @@ public final class RemoteInformationRetrievalClass {
     }
 
     /**
-     * build URL from String
-     * @param strWebSite input URL as String
-     * @return URL
-     */
-    private static URL buildUniformResourceLocatorFromString(@NonNull final String strWebSite) {
-        URL urlReturn = null;
-        try {
-            urlReturn = URI.create(strWebSite).toURL();
-        } catch (MalformedURLException e) {
-            final String strFeedback = "Malformed Exception encountered on URL as "
-                    + Arrays.toString(e.getStackTrace());
-            LogExposureClass.LOGGER.error(strFeedback);
-        }
-        return urlReturn;
-    }
-
-    /**
      * Setter for relevantPackage
      * @param inPackage input Maven package
      */
@@ -100,6 +83,23 @@ public final class RemoteInformationRetrievalClass {
                     strWebSite);
             LogExposureClass.LOGGER.debug(strFeedback);
             return buildUniformResourceLocatorFromString(strWebSite);
+        }
+
+        /**
+         * build URL from String
+         * @param strWebSite input URL as String
+         * @return URL
+         */
+        private static URL buildUniformResourceLocatorFromString(@NonNull final String strWebSite) {
+            URL urlReturn = null;
+            try {
+                urlReturn = URI.create(strWebSite).toURL();
+            } catch (MalformedURLException e) {
+                final String strFeedback = "Malformed Exception encountered on URL as "
+                        + Arrays.toString(e.getStackTrace());
+                LogExposureClass.LOGGER.error(strFeedback);
+            }
+            return urlReturn;
         }
 
         /**
