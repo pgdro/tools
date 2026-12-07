@@ -1,4 +1,4 @@
-package io.github.pgdro.tools.dynamic.web;
+package io.github.pgdro.tools.core.web;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -45,7 +45,7 @@ public final class RequestClass {
      */
     private static void exposeHttpResponseVersion(final @NonNull HttpResponse<?> response) {
         final String strFeedbackErr = "Response protocol version was " + response.version().toString();
-        LogExposureClass.LOGGER.info(strFeedbackErr);
+        LogExposureClass.LOGGER.debug(strFeedbackErr);
     }
 
     /**
@@ -102,11 +102,15 @@ public final class RequestClass {
                     .orElse("");
             outProperties.put("Last Modified", lastModified);
             if (!lastModified.isBlank() ) {
+                TimeLocalizationClass.setInputTimeZone("GMT");
+                TimeLocalizationClass.setOutputTimeZone("UTC");
                 final String lastModifiedTs = TimeLocalizationClass
                         .convertDateOrTimestampFormats(lastModified,
                             DateTimeFormatter.RFC_1123_DATE_TIME,
-                            DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-                outProperties.put("Standardized Last Modified", lastModifiedTs);
+                            DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                        .replace("T", " ")
+                        .replace("Z", "");
+                outProperties.put("Last Modified UTC", lastModifiedTs);
             }
             final long fileSize = responseHeader.headers()
                     .firstValueAsLong("Content-Length")
@@ -143,6 +147,9 @@ public final class RequestClass {
                     final Properties headerAttributes = getRemoteFileHeaderAttributes(strRemoteFileUrl, builder);
                     if (!headerAttributes.isEmpty()) {
                         fileProperties.putAll(headerAttributes);
+                        final int lastSep = strRemoteFileUrl.lastIndexOf('/');
+                        fileProperties.put("URL", strRemoteFileUrl.substring(0, lastSep));
+                        fileProperties.put("File", strRemoteFileUrl.substring(lastSep + 1, strRemoteFileUrl.length()));
                     }
                     break;
                 case ConfigurationClass.STR_CONTENT:

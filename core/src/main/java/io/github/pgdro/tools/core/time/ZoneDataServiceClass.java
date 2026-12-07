@@ -94,7 +94,7 @@ public final class ZoneDataServiceClass {
         try (InputStream inputStream = ZoneDataServiceClass.class.getResourceAsStream(TZ_FILE)) {
             assert inputStream != null;
             try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
-                 BufferedReader bReader = new BufferedReader(inputStreamReader)) {
+                BufferedReader bReader = new BufferedReader(inputStreamReader)) {
                 bReader.lines()
                     .filter(line -> !line.startsWith("#") && !line.isBlank())
                     .forEach(line -> {

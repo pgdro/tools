@@ -94,6 +94,9 @@ public final class RegularExpressionsClass {
             = "[A-Za-z]{3},\\s\\d{2}\\s[A-Za-z]{3}\\s[1-2]\\d{3}\\s([0-1]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}";
     /** Regular Expression for Number as Decimal */
     private static final String REGEXP_MAVEN_PKG = "[0-9a-z]+\\.[0-9a-z\\-\\.]+\\:[0-9a-z\\-\\._]+";
+    /** Regular Expression for Packaing values */
+    private static final String REGEXP_MAVEN_PKGING =
+            "^(ear|ejb|jar|maven-plugin|msi|pom|rar|rpm|tar|tar.bz2|tar.gz|tbz|zip|war)$";
     /** Regular Expression for Number as Decimal */
     private static final String REGEXP_NO_DECIMAL = "-?\\d+\\.\\d+-?";
     /** Regular Expression for Number as Long */
@@ -126,6 +129,8 @@ public final class RegularExpressionsClass {
     private static final String STR_AGING_TS_MS = "agingTimestampWithMilliseconds";
     /** string constant for MavenPackage */
     private static final String STR_MAVEN_PKG = "MavenPackage";
+    /** string constant for MavenPackaging */
+    private static final String STR_MAVEN_PKGING = "MavenPackaging";
 
     /** Record for ZoneInfo */
     /* default */ public record DateTimeInfoRec(
@@ -536,6 +541,7 @@ public final class RegularExpressionsClass {
          */
         private static void loadRegularExpressionProperties() {
             REG_EXP_PROPS.put(STR_MAVEN_PKG, REGEXP_MAVEN_PKG);
+            REG_EXP_PROPS.put(STR_MAVEN_PKGING, REGEXP_MAVEN_PKGING);
             REG_EXP_PROPS.put("byteSize", REGEXP_BYTE_SIZE);
             REG_EXP_PROPS.put("decimal", REGEXP_NO_DECIMAL);
             REG_EXP_PROPS.put("shortAging", REGEXP_AGING_ABRV);

@@ -1,18 +1,20 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
-package io.github.pgdro.utilities;
+package io.github.pgdro.tools.core.web;
 
 import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.RegularExpressionsClass;
 import io.github.pgdro.tools.core.StringingClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
-import io.github.pgdro.tools.core.web.RequestClass;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Properties;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -20,6 +22,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.jspecify.annotations.NonNull;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 /**
@@ -27,7 +30,9 @@ import org.xml.sax.SAXException;
  */
 public final class RemoteInformationRetrievalClass {
     /** Variable for Maven package in scope */
-    private static String relevantPackage;
+    private static String strPackageName;
+    /** Variable for Maven packaging in scope */
+    /* default */ private static String strPackagingValue = "jar";
 
     // Private constructor to prevent instantiation
     private RemoteInformationRetrievalClass() {
@@ -39,7 +44,7 @@ public final class RemoteInformationRetrievalClass {
      * @param strWebSite input URL as String
      * @return URL
      */
-    public static URL buildUniformResourceLocatorFromString(@NonNull final String strWebSite) {
+    private static URL buildUniformResourceLocatorFromString(@NonNull final String strWebSite) {
         URL urlReturn = null;
         try {
             urlReturn = URI.create(strWebSite).toURL();
@@ -55,13 +60,26 @@ public final class RemoteInformationRetrievalClass {
      * Setter for relevantPackage
      * @param inPackage input Maven package
      */
-    public static void setRelevantPackage(@NonNull final String inPackage) {
+    public static void setRelevantPackageName(@NonNull final String inPackage) {
         if (!StringingClass.StringEvaluationSubClass.isStringActuallyMavenPackage(inPackage)) {
             final String strFeedback = "Given String is not a Maven package...";
             LogExposureClass.LOGGER.error(strFeedback);
             throw new IllegalStateException(strFeedback);
         }
-        relevantPackage = inPackage;
+        strPackageName = inPackage;
+    }
+
+    /**
+     * Setter for relevantPackaging
+     * @param inPackaging input Maven packaging
+     */
+    public static void setRelevantPackagingValue(@NonNull final String inPackaging) {
+        if (!StringingClass.StringEvaluationSubClass.isStringActuallyMavenPackaging(inPackaging)) {
+            final String strFeedback = "Given String is not a Maven packaging...";
+            LogExposureClass.LOGGER.error(strFeedback);
+            throw new IllegalStateException(strFeedback);
+        }
+        strPackagingValue = inPackaging;
     }
 
     /**
@@ -75,13 +93,26 @@ public final class RemoteInformationRetrievalClass {
          */
         private static URL buildMavenCentralRepositoryUniformResourceLocatorFromPackage() {
             final String strWebSite = RegularExpressionsClass
-                    .buildCentralMavenRepositoryUniformResourceLocator(relevantPackage) + "maven-metadata.xml";
+                    .buildCentralMavenRepositoryUniformResourceLocator(strPackageName) + "maven-metadata.xml";
             final String strFeedback = String.format(
                     "Uniform Resource Locator from Central Maven Repository for %s package is: %s",
-                    relevantPackage,
+                    strPackageName,
                     strWebSite);
-            LogExposureClass.LOGGER.info(strFeedback);
+            LogExposureClass.LOGGER.debug(strFeedback);
             return buildUniformResourceLocatorFromString(strWebSite);
+        }
+
+        /**
+         * from Version treatement with Semantic Version logic
+         * @param versions input version
+         * @return Optional version
+         */
+        private static Optional<SemanticVersion> fromVersion(final List<String> versions) {
+            return versions
+                    .stream()
+                    .map(version -> SemanticVersion.parse(version))
+                    .filter(SemanticVersion::isStable)
+                    .max(Comparator.naturalOrder());
         }
 
         /**
@@ -116,46 +147,20 @@ public final class RemoteInformationRetrievalClass {
         }
 
         /**
-         * get latest version if a Maven Package
-         * @return String as version
-         */
-        public static String getLatestVersionFromMavenCentralRepository() {
-            final URL url = buildMavenCentralRepositoryUniformResourceLocatorFromPackage();
-            String strLatestVersion = "";
-            assert url != null;
-            try (InputStream inStream = url.openStream()) {
-                final Document doc = getDocumentFromInputStream(inStream);
-                if (doc != null) {
-                    final Node latest = doc.getElementsByTagName("latest").item(0);
-                    final Node release = doc.getElementsByTagName("release").item(0);
-                    strLatestVersion = latest != null ? latest.getTextContent() : "";
-                    if (strLatestVersion.isBlank()) {
-                        strLatestVersion = release != null ? release.getTextContent() : "";
-                    }
-                }
-            } catch (IOException e) {
-                final String strFeedback = "IO Exception while attempting to read remote XML from an URL as "
-                        + Arrays.toString(e.getStackTrace());
-                LogExposureClass.LOGGER.error(strFeedback);
-            }
-            return strLatestVersion;
-        }
-
-        /**
          * get latest version statistics of a Maven Package
          * @return String as version
          */
-        public static Properties getLatestVersionStatisticsFromMavenCentralRepository() {
+        public static Properties getLatestVersionStatisticsFromMavenCentralRepository(final boolean onlyStableVers) {
             final Properties packageProperties = new Properties();
-            final String[] packageParts = relevantPackage.split(":");
+            final String[] packageParts = strPackageName.split(":");
             packageProperties.setProperty("groupId", packageParts[0]);
             packageProperties.setProperty("artifactId", packageParts[1]);
-            final String latestVersion = getLatestVersionFromMavenCentralRepository();
+            final String latestVersion = getVersionFromMavenCentralRepository(onlyStableVers);
             packageProperties.setProperty("Latest Version", latestVersion);
             final String strWebSite = RegularExpressionsClass
-                    .buildCentralMavenRepositoryUniformResourceLocator(relevantPackage);
+                    .buildCentralMavenRepositoryUniformResourceLocator(strPackageName);
             final String strRemoteFileUrl = strWebSite + latestVersion
-                    + "/" + packageParts[1] + "-" + latestVersion + ".jar";
+                    + "/" + packageParts[1] + "-" + latestVersion + "." + strPackagingValue;
             final String strChecksumUrl = strRemoteFileUrl + ".sha256";
             final String checksumValue = RequestClass
                     .requestHttpFile(strChecksumUrl, ConfigurationClass.STR_CONTENT)
@@ -173,14 +178,78 @@ public final class RemoteInformationRetrievalClass {
                         .toString()
                         .trim()
                         .toLowerCase(Locale.ENGLISH);
-                packageProperties.setProperty("SHA-1", checksumValue1);
+                packageProperties.setProperty("Checksum Algorythm", "SHA-1");
+                packageProperties.setProperty("Checksum Value", checksumValue1);
             } else {
-                packageProperties.setProperty("SHA-256", checksumValue);
+                packageProperties.setProperty("Checksum Algorythm", "SHA-256");
+                packageProperties.setProperty("Checksum Value", checksumValue);
             }
             final Properties urlAttributes = RequestClass
                     .requestHttpFile(strRemoteFileUrl, "AttributesFromHeader");
             packageProperties.putAll(urlAttributes);
+            LogExposureClass.LOGGER.debug("Package properties are: {}", packageProperties);
             return packageProperties;
+        }
+
+        /**
+         * get latest version if a Maven Package
+         * @param onlyStable true if only stables are released
+         * @return String as version
+         */
+        private static String getVersionFromMavenCentralRepository(final boolean onlyStable) {
+            final URL url = buildMavenCentralRepositoryUniformResourceLocatorFromPackage();
+            String strFoundVersion = "";
+            assert url != null;
+            try (InputStream inStream = url.openStream()) {
+                final Document doc = getDocumentFromInputStream(inStream);
+                if (doc != null) {
+                    if (onlyStable) {
+                        strFoundVersion = getVersionLatest(doc);
+                    } else {
+                        strFoundVersion = getVersionStable(doc);
+                    }
+                }
+            } catch (IOException e) {
+                final String strFeedback = "IO Exception while attempting to read remote XML from an URL as "
+                        + Arrays.toString(e.getStackTrace());
+                LogExposureClass.LOGGER.error(strFeedback);
+            }
+            return strFoundVersion;
+        }
+
+        /**
+         * get Latest Version
+         * @param inDoc input Document (usually maven-metadata.xml)
+         * @return version value
+         */
+        private static String getVersionLatest(final Document inDoc) {
+            final Node latest = inDoc.getElementsByTagName("latest").item(0);
+            final Node release = inDoc.getElementsByTagName("release").item(0);
+            String strFoundVersion = latest != null ? latest.getTextContent() : "";
+            if (strFoundVersion.isBlank()) {
+                strFoundVersion = release != null ? release.getTextContent() : "";
+            }
+            return strFoundVersion;
+        }
+
+        /**
+         * get Stable Version
+         * @param inDoc input Document (usually maven-metadata.xml)
+         * @return version value
+         */
+        private static String getVersionStable(final Document inDoc) {
+            final NodeList versionNodes = inDoc.getElementsByTagName("version");
+            final List<String> versions = new java.util.ArrayList<>();
+            for (int iCounter = 0; iCounter < versionNodes.getLength(); iCounter++) {
+                final String crtVersion = versionNodes.item(iCounter).getTextContent().trim();
+                final String strFeedback = String.format("Single version found: %s", crtVersion);
+                LogExposureClass.LOGGER.info(strFeedback);
+                versions.add(crtVersion);
+            }
+            final String latestStableVersion = fromVersion(versions).toString().replaceAll("(Optional\\[|\\])", "");
+            final String strFeedbackFinal = String.format("Final version found is %s", latestStableVersion);
+            LogExposureClass.LOGGER.debug(strFeedbackFinal);
+            return latestStableVersion;
         }
 
         /**

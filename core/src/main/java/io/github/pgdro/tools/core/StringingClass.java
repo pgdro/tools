@@ -271,6 +271,16 @@ public final class StringingClass {
         }
 
         /**
+         * Check if String is actually a Maven Packaging
+         *
+         * @param inputString string to evaluate
+         * @return True if given String is actually a Maven Packaging
+         */
+        public static boolean isStringActuallyMavenPackaging(final String inputString) {
+            return RegularExpressionsClass.ValidationSubClass.isStringActuallySomething(inputString, "MavenPackaging");
+        }
+
+        /**
          * Check if String is actually Numeric
          *
          * @param inputString string to evaluate
