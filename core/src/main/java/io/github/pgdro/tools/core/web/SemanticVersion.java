@@ -4,11 +4,17 @@ package io.github.pgdro.tools.core.web;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Semantic version logic
  */
 public final class SemanticVersion implements Comparable<SemanticVersion> {
+    /** Constant for special values length */
+    private static final int SPECIAL_LENGTH = 4;
+    /** Constant for white-listed Releases special values */
+    private static final Pattern WHITELIST_SPECIAL = Pattern.compile("^(Final|Release)$", Pattern.CASE_INSENSITIVE);
     /** Constant for comparison */
     private static final Comparator<SemanticVersion> COMPARATOR =
             Comparator.comparingInt(SemanticVersion::getMajor)
@@ -24,7 +30,8 @@ public final class SemanticVersion implements Comparable<SemanticVersion> {
     /* default */ public record VersionRecord(
         int major,
         int minor,
-        int patch) {}
+        int patch,
+        String special) {}
 
     /**
      * Constructor
@@ -47,7 +54,7 @@ public final class SemanticVersion implements Comparable<SemanticVersion> {
         }
         final String version = strVersion.strip();
         String core = version;
-        List<String> prerelease = List.of();
+        List<String> localPreRelease = List.of();
         final int prereleaseIndex = version.indexOf('-');
         if (prereleaseIndex >= 0) {
             core = version.substring(0, prereleaseIndex);
@@ -56,36 +63,23 @@ public final class SemanticVersion implements Comparable<SemanticVersion> {
             if (buildIndex >= 0) {
                 prereleaseText = prereleaseText.substring(0, buildIndex);
             }
-            prerelease = List.of(prereleaseText.split("\\."));
+            localPreRelease = List.of(prereleaseText.split("\\."));
         }
-        VersionRecord versParts = new VersionRecord(0, 0, 0);
         final String[] parts = core.split("\\.");
-        switch (parts.length) {
-                case 1:
-                    versParts = new VersionRecord(parseNumeric(parts[0], strVersion), 0, 0);
-                    break;
-                case 2:
-                    versParts = new VersionRecord(
-                            parseNumeric(parts[0], strVersion),
-                            parseNumeric(parts[1], strVersion),
-                            0);
-                    break;
-                case 3:
-                    versParts = new VersionRecord(
-                        parseNumeric(parts[0], strVersion),
-                        parseNumeric(parts[1], strVersion),
-                        parseNumeric(parts[2], strVersion));
-                    break;
-                default:
-                    // intentionally blank
-                    break;
+        if (parts.length == SPECIAL_LENGTH) {
+            final Matcher matcher = WHITELIST_SPECIAL.matcher(parts[3]);
+            if (!matcher.matches()) {
+                localPreRelease = List.of(parts[3]);
+                parts[3] = "";
+            }
         }
+        final VersionRecord versParts = parseVersion(parts, strVersion);
         final String strFeedeback = String.format("Original version %s found which has been parsed to %s and %s",
                 strVersion,
                 versParts,
-                prerelease);
-        LogExposureClass.LOGGER.debug(strFeedeback);
-        return new SemanticVersion(versParts, prerelease);
+                localPreRelease);
+        LogExposureClass.LOGGER.info(strFeedeback);
+        return new SemanticVersion(versParts, localPreRelease);
     }
 
     /**
@@ -101,6 +95,48 @@ public final class SemanticVersion implements Comparable<SemanticVersion> {
             );
         }
         return Integer.parseInt(partVersion);
+    }
+
+    /**
+     * VersionRecord allocation logic
+     * @param core input version w/o pre-Release
+     * @param strVersion input version
+     * @return version as VersionRecord
+     */
+    private static VersionRecord parseVersion(
+            final String[] parts,
+            final String strVersion) {
+        VersionRecord versParts = new VersionRecord(0, 0, 0, "");
+        switch (parts.length) {
+                case 1:
+                    versParts = new VersionRecord(parseNumeric(parts[0], strVersion), 0, 0, "");
+                    break;
+                case 2:
+                    versParts = new VersionRecord(
+                            parseNumeric(parts[0], strVersion),
+                            parseNumeric(parts[1], strVersion),
+                            0,
+                            "");
+                    break;
+                case 3:
+                    versParts = new VersionRecord(
+                        parseNumeric(parts[0], strVersion),
+                        parseNumeric(parts[1], strVersion),
+                        parseNumeric(parts[2], strVersion),
+                        "");
+                    break;
+                case 4:
+                    versParts = new VersionRecord(
+                        parseNumeric(parts[0], strVersion),
+                        parseNumeric(parts[1], strVersion),
+                        parseNumeric(parts[2], strVersion),
+                        parts[3]);
+                    break;
+                default:
+                    // intentionally blank
+                    break;
+        }
+        return versParts;
     }
 
     private int getMajor() {
@@ -190,6 +226,9 @@ public final class SemanticVersion implements Comparable<SemanticVersion> {
                 .append(versionParts.minor)
                 .append('.')
                 .append(versionParts.patch);
+        if (!versionParts.special.isEmpty()) {
+            result.append('.').append(versionParts.special);
+        }
         if (!preRelease.isEmpty()) {
             result.append('-').append(String.join(".", preRelease));
         }
