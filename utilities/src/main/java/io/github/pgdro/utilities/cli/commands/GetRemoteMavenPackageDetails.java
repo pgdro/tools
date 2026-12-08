@@ -2,7 +2,7 @@ package io.github.pgdro.utilities.cli.commands;
 
 import io.github.pgdro.tools.core.InteractiveInputClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
-import io.github.pgdro.tools.core.web.RemoteInformationRetrievalClass;
+import io.github.pgdro.tools.core.remote.MavenCentralInformationRetrievalClass;
 import java.util.Properties;
 import picocli.CommandLine;
 
@@ -28,9 +28,8 @@ public class GetRemoteMavenPackageDetails implements Runnable {
     @Override
     public void run() {
         for (String crtPackage : strPackages) {
-            RemoteInformationRetrievalClass.setRelevantPackageName(crtPackage);
-            final Properties packageProps = RemoteInformationRetrievalClass
-                    .MavenSubClass
+            MavenCentralInformationRetrievalClass.setRelevantPackageName(crtPackage);
+            final Properties packageProps = MavenCentralInformationRetrievalClass
                     .getLatestVersionStatisticsFromMavenCentralRepository(false);
             final String strFeedbackSha256 = "Package properties are: " + packageProps;
             LogExposureClass.LOGGER.info(strFeedbackSha256);

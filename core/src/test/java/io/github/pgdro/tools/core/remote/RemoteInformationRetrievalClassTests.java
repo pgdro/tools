@@ -1,4 +1,4 @@
-package io.github.pgdro.tools.core.web;
+package io.github.pgdro.tools.core.remote;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,9 +18,8 @@ class RemoteInformationRetrievalClassTests {
     @DisplayName("Testing if latest Maven package version is a String as a version pattern")
     void testGetLatestVersionFromMavenCentralRepository() {
         final String strPackage = "com.github.oshi:oshi-core-ffm";
-        RemoteInformationRetrievalClass.setRelevantPackageName(strPackage);
-        final Properties handled = RemoteInformationRetrievalClass
-                .MavenSubClass
+        MavenCentralInformationRetrievalClass.setRelevantPackageName(strPackage);
+        final Properties handled = MavenCentralInformationRetrievalClass
                 .getLatestVersionStatisticsFromMavenCentralRepository(true);
         final boolean isVersion = StringingClass
                 .StringEvaluationSubClass

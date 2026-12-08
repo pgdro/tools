@@ -1,11 +1,13 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
-package io.github.pgdro.tools.core.web;
+package io.github.pgdro.tools.core.remote;
 
 import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.time.TimeLocalizationClass;
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URL;
 import java.net.http.HttpClient;
 import java.net.http.HttpOption;
 import java.net.http.HttpOption.Http3DiscoveryMode;
@@ -40,6 +42,23 @@ public final class RequestClass {
     }
 
     /**
+     * build URL from String
+     * @param strWebSite input URL as String
+     * @return URL
+     */
+    public static URL buildUniformResourceLocatorFromString(@NonNull final String strWebSite) {
+        URL urlReturn = null;
+        try {
+            urlReturn = URI.create(strWebSite).toURL();
+        } catch (MalformedURLException e) {
+            final String strFeedback = "Malformed Exception encountered on URL as "
+                    + Arrays.toString(e.getStackTrace());
+            LogExposureClass.LOGGER.error(strFeedback);
+        }
+        return urlReturn;
+    }
+
+    /**
      * expose to Logs HTTP response version
      * @param response version of used HTTP protocol
      */
@@ -71,7 +90,7 @@ public final class RequestClass {
             exposeHttpResponseVersion(responseFull);
             fileContent = responseFull.body();
         } else {
-            logImproperStatusCode(responseCode);
+            logImproperStatusCode(strRemoteFileUrl, responseCode);
         }
         return fileContent;
     }
@@ -108,23 +127,25 @@ public final class RequestClass {
                         .convertDateOrTimestampFormats(lastModified,
                             DateTimeFormatter.RFC_1123_DATE_TIME,
                             DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-                        .replace("T", " ")
-                        .replace("Z", "");
-                outProperties.put("Last Modified UTC", lastModifiedTs);
+                        .replaceAll("[TZ]", " ")
+                        .trim();
+                outProperties.put("Last-Modified-UTC", lastModifiedTs);
             }
             final long fileSize = responseHeader.headers()
                     .firstValueAsLong("Content-Length")
                     .orElse(-1L);
             outProperties.put(ConfigurationClass.STR_SIZE, fileSize);
         } else {
-            logImproperStatusCode(responseCode);
+            logImproperStatusCode(strRemoteFileUrl, responseCode);
         }
         return outProperties;
     }
 
-    private static void logImproperStatusCode(final long inResponseCode) {
-        final String strFeedback = "An improper response has been received with code " + inResponseCode;
-        LogExposureClass.LOGGER.error(strFeedback);
+    private static void logImproperStatusCode(final String strRemoteFileUrl, final long inResponseCode) {
+        LogExposureClass.LOGGER.error(
+                "While attempting to access {} an improper response has been received with code {}",
+                strRemoteFileUrl,
+                inResponseCode);
     }
 
     /**

@@ -1,5 +1,5 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
-package io.github.pgdro.tools.core.web;
+package io.github.pgdro.tools.core.remote;
 
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import java.util.Comparator;
