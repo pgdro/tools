@@ -28,8 +28,6 @@ import org.jspecify.annotations.NonNull;
  * Database methods
  */
 public final class DatabaseOperationsClass {
-    /** NULL string */
-    public static final String STR_NULL = "NULL";
     /** Regular Expression for Prompt Parameters within SQL Query */
     public static final String STR_QTD_STR_VL = "\"%s\"";
     /** Constant String for FetchType */
@@ -59,16 +57,16 @@ public final class DatabaseOperationsClass {
             final String strKey = (String) obj;
             final String strOriginalValue = queryProperties.getProperty(strKey);
             String strValueToUse = String.format(STR_QTD_STR_VL, strOriginalValue);
-            if (STR_NULL.equalsIgnoreCase(strOriginalValue)) {
+            if (ConfigurationClass.STR_NULL.equalsIgnoreCase(strOriginalValue)) {
                 strValueToUse = strOriginalValue;
             } else if (Arrays.asList(arrayCleanable).contains(strKey)) {
                 strValueToUse = String.format(STR_QTD_STR_VL,
                         strOriginalValue.replace("\"", "").replace("'", ""));
                 if (strOriginalValue.isEmpty()) {
-                    strValueToUse = STR_NULL;
+                    strValueToUse = ConfigurationClass.STR_NULL;
                 }
             } else if (Arrays.asList(arrayNullable).contains(strKey) && strOriginalValue.isEmpty()) {
-                strValueToUse = STR_NULL;
+                strValueToUse = ConfigurationClass.STR_NULL;
             } else if (strKey.contains("_JSON") || strKey.startsWith("JSON_")) {
                 strValueToUse = String.format(STR_QTD_STR_VL, strOriginalValue.replace("\"", "\"\""));
             }
@@ -440,7 +438,7 @@ public final class DatabaseOperationsClass {
             final String[] arrayCleanable = properties.get("strArrayCleanable").toString().split("\\|");
             final String[] arrayNullable = properties.get("strArrayNullable").toString().split("\\|");
             try {
-                if (STR_NULL.equalsIgnoreCase(strOriginalValue)
+                if (ConfigurationClass.STR_NULL.equalsIgnoreCase(strOriginalValue)
                         || (Arrays.asList(arrayNullable).contains(strKey)
                         && strOriginalValue.isEmpty())) {
                     preparedStatement.setNull(index, Types.VARCHAR);
@@ -780,7 +778,7 @@ public final class DatabaseOperationsClass {
                 for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
                     String crtValue = resultSet.getString(colIndex);
                     if (resultSet.wasNull()) {
-                        crtValue = STR_NULL;
+                        crtValue = ConfigurationClass.STR_NULL;
                     }
                     currentRow.put(resultSetMetaData.getColumnName(colIndex), crtValue);
                 }
