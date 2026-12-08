@@ -243,7 +243,7 @@ public final class RemoteInformationRetrievalClass {
             for (int iCounter = 0; iCounter < versionNodes.getLength(); iCounter++) {
                 final String crtVersion = versionNodes.item(iCounter).getTextContent().trim();
                 final String strFeedback = String.format("Single version found: %s", crtVersion);
-                LogExposureClass.LOGGER.info(strFeedback);
+                LogExposureClass.LOGGER.debug(strFeedback);
                 versions.add(crtVersion);
             }
             final String latestStableVersion = fromVersion(versions).toString().replaceAll("(Optional\\[|\\])", "");

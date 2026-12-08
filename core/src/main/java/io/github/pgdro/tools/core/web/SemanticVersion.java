@@ -78,7 +78,7 @@ public final class SemanticVersion implements Comparable<SemanticVersion> {
                 strVersion,
                 versParts,
                 localPreRelease);
-        LogExposureClass.LOGGER.info(strFeedeback);
+        LogExposureClass.LOGGER.debug(strFeedeback);
         return new SemanticVersion(versParts, localPreRelease);
     }
 
