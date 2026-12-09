@@ -27,9 +27,13 @@ public final class RequestClass {
     /** Variable for Time Out connectivity */
     private static Long connectionTimeOut = 5L;
     /** Constant for HTTP Error code 200 */
-    private static final Long HTTP_ERROR_OK = 200L;
+    public static final Long HTTP_ERROR_OK = 200L;
+    /** Constant for HTTP Error code 300 */
+    public static final Long HTTP_ERROR_MULTIPLE_CHOICES = 300L;
+    /** Constant for HTTP Error code 404 */
+    public static final Long HTTP_ERROR_NOT_FOUND = 404L;
     /** HTTP client constant */
-    private static final HttpClient CLIENT = HttpClient.newBuilder()
+    public static final HttpClient CLIENT = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_3)
             .connectTimeout(Duration.ofSeconds(connectionTimeOut))
             .build();
@@ -80,15 +84,14 @@ public final class RequestClass {
         final HttpRequest requestContent = inBuilder.GET().build();
         final String strFeedback = "I have prepared a GET request for " + strRemoteFileUrl;
         LogExposureClass.LOGGER.debug(strFeedback);
-        final HttpResponse<String> responseFull = CLIENT
-                .send(requestContent, HttpResponse.BodyHandlers.ofString());
+        final HttpResponse<String> responseFull = CLIENT.send(requestContent, HttpResponse.BodyHandlers.ofString());
         String fileContent = null;
         final long responseCode = responseFull.statusCode();
         if (responseCode == HTTP_ERROR_OK) {
             exposeHttpResponseVersion(responseFull);
             fileContent = responseFull.body();
         } else {
-            logImproperStatusCode(strRemoteFileUrl, responseCode);
+            LogExposureClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
         }
         return fileContent;
     }
@@ -106,7 +109,7 @@ public final class RequestClass {
         final Properties outProperties = new Properties();
         final HttpRequest requestHeader = inBuilder.HEAD().build();
         final String strFeedback = "I have prepared a HEAD request for " + strRemoteFileUrl;
-        LogExposureClass.LOGGER.info(strFeedback);
+        LogExposureClass.LOGGER.debug(strFeedback);
         final HttpResponse<Void> responseHeader = CLIENT.send(requestHeader, HttpResponse.BodyHandlers.discarding());
         final long responseCode = responseHeader.statusCode();
         if (responseCode == HTTP_ERROR_OK) {
@@ -131,16 +134,9 @@ public final class RequestClass {
                     .orElse(-1L);
             outProperties.put(ConfigurationClass.STR_SIZE, fileSize);
         } else {
-            logImproperStatusCode(strRemoteFileUrl, responseCode);
+            LogExposureClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
         }
         return outProperties;
-    }
-
-    private static void logImproperStatusCode(final String strRemoteFileUrl, final long inResponseCode) {
-        LogExposureClass.LOGGER.error(
-                "While attempting to access {} an improper response has been received with code {}",
-                strRemoteFileUrl,
-                inResponseCode);
     }
 
     /**

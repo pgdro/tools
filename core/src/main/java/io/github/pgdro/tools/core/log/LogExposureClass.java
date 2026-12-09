@@ -108,4 +108,16 @@ public final class LogExposureClass {
         return strFeedbackErr;
     }
 
+    /**
+     * Log a response code from URL
+     * @param strRemoteFileUrl input URL
+     * @param inResponseCode input response code
+     */
+    public static void logImproperStatusCode(final String strRemoteFileUrl, final long inResponseCode) {
+        LogExposureClass.LOGGER.error(
+                "While attempting to access {} an improper response has been received with code {}",
+                strRemoteFileUrl,
+                inResponseCode);
+    }
+
 }
