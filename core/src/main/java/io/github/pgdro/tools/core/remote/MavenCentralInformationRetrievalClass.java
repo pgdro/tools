@@ -67,8 +67,12 @@ public final class MavenCentralInformationRetrievalClass {
         }
         strPackageName = inPackage;
         urlPackageRoot = buildMavenCentralRepositoryUniformResourceLocatorFromPackage();
+        final String strFeedback1 = urlPackageRoot.toString();
+        LogExposureClass.LOGGER.info(strFeedback1);
         final Properties urlAttributes = RequestClass
                 .requestHttpFile(urlPackageRoot.toString(), "AttributesFromHeader");
+        final String strFeedback2 = urlAttributes.toString();
+        LogExposureClass.LOGGER.info(strFeedback2);
         strPkLastModifUtc = urlAttributes.getProperty("Last-Modified-UTC");
     }
 

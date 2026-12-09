@@ -77,9 +77,7 @@ public final class RequestClass {
     private static String getRemoteFileContent(
             final @NonNull String strRemoteFileUrl,
             final Builder inBuilder) throws IOException, InterruptedException {
-        final HttpRequest requestContent = inBuilder
-                .GET()
-                .build();
+        final HttpRequest requestContent = inBuilder.GET().build();
         final String strFeedback = "I have prepared a GET request for " + strRemoteFileUrl;
         LogExposureClass.LOGGER.debug(strFeedback);
         final HttpResponse<String> responseFull = CLIENT
@@ -106,13 +104,10 @@ public final class RequestClass {
             final @NonNull String strRemoteFileUrl,
             final Builder inBuilder) throws IOException, InterruptedException {
         final Properties outProperties = new Properties();
-        final HttpRequest requestHeader = inBuilder
-                .HEAD()
-                .build();
+        final HttpRequest requestHeader = inBuilder.HEAD().build();
         final String strFeedback = "I have prepared a HEAD request for " + strRemoteFileUrl;
-        LogExposureClass.LOGGER.debug(strFeedback);
-        final HttpResponse<Void> responseHeader = CLIENT
-                .send(requestHeader, HttpResponse.BodyHandlers.discarding());
+        LogExposureClass.LOGGER.info(strFeedback);
+        final HttpResponse<Void> responseHeader = CLIENT.send(requestHeader, HttpResponse.BodyHandlers.discarding());
         final long responseCode = responseHeader.statusCode();
         if (responseCode == HTTP_ERROR_OK) {
             exposeHttpResponseVersion(responseHeader);
@@ -194,8 +189,10 @@ public final class RequestClass {
             LogExposureClass.LOGGER.warn(strFeedback);
             Thread.currentThread().interrupt(); // NOPMD by Daniel Popiniuc on 26.09.2026, 16:47
         } catch (IOException e) {
-            final String strFeedback = "Input/Output Exception while attempting to read remote XML from an URL as "
-                    + Arrays.toString(e.getStackTrace());
+            final String strFeedback = String.format("Input/Output Exception while attempting to read "
+                    + "remote XML from  URL %s as %s",
+                    strRemoteFileUrl,
+                    Arrays.toString(e.getStackTrace()));
             LogExposureClass.LOGGER.error(strFeedback);
         }
         return fileProperties;
