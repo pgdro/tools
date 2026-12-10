@@ -50,8 +50,8 @@ public final class MavenCentralInformationRetrievalClass {
     @NonNull
     public static String buildCentralMavenRepositoryUniformResourceLocator(@NonNull final String inPackage) {
         LogExposureClass.standardizedLoggingSubClass.notMavenPackageWithIllegalStateExceptionThrown(inPackage);
-        final String[] urlParts = inPackage.split(":");
-        return "https://repo1.maven.org/maven2/" + urlParts[0].replace('.', '/') + '/' + urlParts[1] + '/';
+        return "https://repo1.maven.org/maven2/"
+                + inPackage.replaceAll("[:.]", "/") + '/';
     }
 
     /**
