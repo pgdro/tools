@@ -97,7 +97,8 @@ public final class MavenCentralInformationRetrievalClass {
      * @return URL to Central Maven Repository
      */
     private static URL buildMavenCentralRepositoryUniformResourceLocatorFromPackage() {
-        final String strWebSite = urlPackageRoot + "maven-metadata.xml";
+        final String strWebSite = buildCentralMavenRepositoryUniformResourceLocator(strPackageName)
+                + "maven-metadata.xml";
         final String strFeedback = String.format(
                 "Uniform Resource Locator from Central Maven Repository for %s package is: %s",
                 strPackageName,
