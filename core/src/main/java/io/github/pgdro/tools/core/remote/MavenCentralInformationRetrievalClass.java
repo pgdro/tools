@@ -2,7 +2,6 @@
 package io.github.pgdro.tools.core.remote;
 
 import io.github.pgdro.tools.core.ConfigurationClass;
-import io.github.pgdro.tools.core.RegularExpressionsClass;
 import io.github.pgdro.tools.core.StringingClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import java.io.IOException;
@@ -44,6 +43,18 @@ public final class MavenCentralInformationRetrievalClass {
     }
 
     /**
+     * building Central Maven Repository URL
+     * @param inPackage input package
+     * @return String as URL
+     */
+    @NonNull
+    public static String buildCentralMavenRepositoryUniformResourceLocator(@NonNull final String inPackage) {
+        LogExposureClass.standardizedLoggingSubClass.notMavenPackageWithIllegalStateExceptionThrown(inPackage);
+        final String[] urlParts = inPackage.split(":");
+        return "https://repo1.maven.org/maven2/" + urlParts[0].replace('.', '/') + '/' + urlParts[1] + '/';
+    }
+
+    /**
      * Setter for chkSumAlgorithm
      * @param inChkSumAlgo input Maven package checksum algorithm
      */
@@ -60,19 +71,11 @@ public final class MavenCentralInformationRetrievalClass {
      * @param inPackage input Maven package
      */
     public static void setRelevantPackageName(@NonNull final String inPackage) {
-        if (!StringingClass.StringEvaluationSubClass.isStringActuallyMavenPackage(inPackage)) {
-            final String strFeedback = "Given String is not a Maven package...";
-            LogExposureClass.LOGGER.error(strFeedback);
-            throw new IllegalStateException(strFeedback);
-        }
+        LogExposureClass.standardizedLoggingSubClass.notMavenPackageWithIllegalStateExceptionThrown(inPackage);
         strPackageName = inPackage;
         urlPackageRoot = buildMavenCentralRepositoryUniformResourceLocatorFromPackage();
-        final String strFeedback1 = urlPackageRoot.toString();
-        LogExposureClass.LOGGER.debug(strFeedback1);
         final Properties urlAttributes = RequestClass
                 .requestHttpFile(urlPackageRoot.toString(), "AttributesFromHeader");
-        final String strFeedback2 = urlAttributes.toString();
-        LogExposureClass.LOGGER.debug(strFeedback2);
         strPkLastModifUtc = urlAttributes.getProperty("Last-Modified-UTC");
     }
 
@@ -94,9 +97,7 @@ public final class MavenCentralInformationRetrievalClass {
      * @return URL to Central Maven Repository
      */
     private static URL buildMavenCentralRepositoryUniformResourceLocatorFromPackage() {
-        final String strWebSite = RegularExpressionsClass
-                .buildCentralMavenRepositoryUniformResourceLocator(strPackageName)
-                + "maven-metadata.xml";
+        final String strWebSite = urlPackageRoot + "maven-metadata.xml";
         final String strFeedback = String.format(
                 "Uniform Resource Locator from Central Maven Repository for %s package is: %s",
                 strPackageName,
@@ -129,8 +130,7 @@ public final class MavenCentralInformationRetrievalClass {
         packageProperties.setProperty("artifactId", packageParts[1]);
         final String latestVersion = getVersionFromMavenCentralRepository(onlyStableVers);
         packageProperties.setProperty("Latest Version", latestVersion);
-        final String strWebSite = RegularExpressionsClass
-                .buildCentralMavenRepositoryUniformResourceLocator(strPackageName);
+        final String strWebSite = buildCentralMavenRepositoryUniformResourceLocator(strPackageName);
         final String strRemoteFileUrl = strWebSite + latestVersion
                 + "/" + packageParts[1] + "-" + latestVersion + "." + strPackagingValue;
         final String strChecksumUrl = strRemoteFileUrl + "." + chkSumAlgorithm.replace("-", "").toLowerCase(Locale.US);

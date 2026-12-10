@@ -91,7 +91,7 @@ public final class RequestClass {
             exposeHttpResponseVersion(responseFull);
             fileContent = responseFull.body();
         } else {
-            LogExposureClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
+            LogExposureClass.standardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
         }
         return fileContent;
     }
@@ -134,7 +134,7 @@ public final class RequestClass {
                     .orElse(-1L);
             outProperties.put(ConfigurationClass.STR_SIZE, fileSize);
         } else {
-            LogExposureClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
+            LogExposureClass.standardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
         }
         return outProperties;
     }

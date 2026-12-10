@@ -4,6 +4,7 @@
 package io.github.pgdro.tools.core;
 
 import io.github.pgdro.tools.core.log.LogExposureClass;
+import io.github.pgdro.tools.core.remote.MavenCentralInformationRetrievalClass;
 import io.github.pgdro.tools.core.time.TimeLocalizationClass;
 import io.github.pgdro.tools.core.time.TimingClass;
 import java.time.format.DateTimeFormatter;
@@ -141,18 +142,6 @@ public final class RegularExpressionsClass {
 
     static {
         loadDateTimePatternsIntoMap();
-    }
-
-    /**
-     * building Central Maven Repository URL
-     * @param inPackage input package
-     * @return String as URL
-     */
-    public static String buildCentralMavenRepositoryUniformResourceLocator(final String inPackage) {
-        final String[] urlParts = inPackage.split(":");
-        return String.format("https://repo1.maven.org/maven2/%s/%s/",
-                urlParts[0].replace('.', '/'),
-                urlParts[1]);
     }
 
     /**
@@ -336,7 +325,8 @@ public final class RegularExpressionsClass {
                         if (text.contains("compliance-snowflake")) {
                             return text;
                         } else {
-                            final String strUrl = buildCentralMavenRepositoryUniformResourceLocator(text);
+                            final String strUrl = MavenCentralInformationRetrievalClass.
+                                    buildCentralMavenRepositoryUniformResourceLocator(text);
                             return String.format("<a href=\"%s\" target=\"_blank\">%s</a>", strUrl, text);
                         }
                     }

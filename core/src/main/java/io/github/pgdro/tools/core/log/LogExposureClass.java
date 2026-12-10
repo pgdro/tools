@@ -1,7 +1,9 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
 package io.github.pgdro.tools.core.log;
 
+import io.github.pgdro.tools.core.StringingClass;
 import java.lang.invoke.MethodHandles;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -109,15 +111,39 @@ public final class LogExposureClass {
     }
 
     /**
-     * Log a response code from URL
-     * @param strRemoteFileUrl input URL
-     * @param inResponseCode input response code
+     * Standardized Logging
      */
-    public static void logImproperStatusCode(final String strRemoteFileUrl, final long inResponseCode) {
-        LogExposureClass.LOGGER.error(
-                "While attempting to access {} an improper response has been received with code {}",
-                strRemoteFileUrl,
-                inResponseCode);
+    public final class standardizedLoggingSubClass {
+
+        /** Constructor */
+        private standardizedLoggingSubClass() {
+            // intentionally blank
+        }
+
+        /**
+         * Log a response code from URL
+         * @param strRemoteFileUrl input URL
+         * @param inResponseCode input response code
+         */
+        public static void logImproperStatusCode(final String strRemoteFileUrl, final long inResponseCode) {
+            LogExposureClass.LOGGER.error(
+                    "While attempting to access {} an improper response has been received with code {}",
+                    strRemoteFileUrl,
+                    inResponseCode);
+        }
+
+        /**
+         * Log a invalid Maven package and 
+         * @param inPackage input Maven Package
+         */
+        public static final void notMavenPackageWithIllegalStateExceptionThrown(@NonNull final String inPackage) {
+            if (!StringingClass.StringEvaluationSubClass.isStringActuallyMavenPackage(inPackage)) {
+                final String strFeedback = "Given String is not a Maven package...";
+                LOGGER.error(strFeedback);
+                throw new IllegalStateException(strFeedback);
+            }
+        }
+
     }
 
 }

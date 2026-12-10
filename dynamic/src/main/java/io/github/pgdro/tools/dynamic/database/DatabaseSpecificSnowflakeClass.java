@@ -104,10 +104,10 @@ public final class DatabaseSpecificSnowflakeClass {
 
     /**
      * Retrieving Snowflake JDBC driver version
+     * @param vSnowflakeId input Snowflake driver identifier
      * @return String
      */
-    public static String getSnowflakeJdbcDriverVersion() {
-        final String vSnowflakeId = "snowflake.jdbc";
+    private static String getSnowflakeJdbcDriverVersion(final String vSnowflakeId) {
         String vJdbcVersion = null;
         String vFoundIn = null;
         final Map<String, Object> moduleMap = ProjectClass.getProjectModuleLibraries();
@@ -128,6 +128,18 @@ public final class DatabaseSpecificSnowflakeClass {
                 vFoundIn);
         LogExposureClass.LOGGER.debug(strFeedback);
         return vJdbcVersion;
+    }
+
+    /**
+     * Retrieving Snowflake JDBC driver version
+     * @return String
+     */
+    public static String getSnowflakeJdbcDriverVersion() {
+        String jdbcVersion = getSnowflakeJdbcDriverVersion("snowflake.jdbc");
+        if (jdbcVersion == null) {
+            jdbcVersion = getSnowflakeJdbcDriverVersion("snowflake.jdbc.native");
+        }
+        return jdbcVersion;
     }
 
     /**
@@ -201,7 +213,7 @@ public final class DatabaseSpecificSnowflakeClass {
      */
     private static void loadSnowflakeDriver() {
         final String jdbcVersion = getSnowflakeJdbcDriverVersion();
-        final String strDriverName = "net.snowflake.client.jdbc.SnowflakeDriver";
+        final String strDriverName = "net.snowflake.client.api.driver.SnowflakeDriver";
         final String strFeedback = String.format("Will attempt to load %s driver %s",
                 ConfigurationClass.STR_SNOWFLAKE,
                 strDriverName);
