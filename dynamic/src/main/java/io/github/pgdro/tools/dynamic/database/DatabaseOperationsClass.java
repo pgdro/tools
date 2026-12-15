@@ -65,9 +65,11 @@ public final class DatabaseOperationsClass {
                 if (strOriginalValue.isEmpty()) {
                     strValueToUse = ConfigurationClass.STR_NULL;
                 }
-            } else if (Arrays.asList(arrayNullable).contains(strKey) && strOriginalValue.isEmpty()) {
+            } else if (Arrays.asList(arrayNullable).contains(strKey)
+                    && strOriginalValue.isEmpty()) {
                 strValueToUse = ConfigurationClass.STR_NULL;
-            } else if (strKey.contains("_JSON") || strKey.startsWith("JSON_")) {
+            } else if (strKey.contains("_JSON")
+                    || strKey.startsWith("JSON_")) {
                 strValueToUse = String.format(STR_QTD_STR_VL, strOriginalValue.replace("\"", "\"\""));
             }
             strQueryToReturn = strQueryToReturn.replace(String.format("{%s}", strKey), strValueToUse);
