@@ -68,7 +68,7 @@
         <logback-classic.version>1.6.8</logback-classic.version>
         <maven-model.version>3.10.3</maven-model.version>
         <picocli.version>4.7.7</picocli.version>
-        <plexus-interpolation.version>1.30.1</plexus-interpolation.version>
+        <plexus-interpolation.version>1.30.2</plexus-interpolation.version>
         <plexus-utils.version>4.3.0</plexus-utils.version>
         <plexus-xml.version>4.2.2</plexus-xml.version>
         <slf4j.version>2.0.20</slf4j.version>
