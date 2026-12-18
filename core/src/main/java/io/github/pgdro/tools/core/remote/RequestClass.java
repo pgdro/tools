@@ -5,6 +5,7 @@ import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.time.TimeLocalizationClass;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
@@ -35,6 +36,7 @@ public final class RequestClass {
     /** HTTP client constant */
     public static final HttpClient CLIENT = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_3)
+            .followRedirects(HttpClient.Redirect.NORMAL)   // repo URLs often 302 to a CDN
             .connectTimeout(Duration.ofSeconds(connectionTimeOut))
             .build();
 
@@ -75,25 +77,46 @@ public final class RequestClass {
      * gets remote file content
      * @param inBuilder input Builder for HttpRequest
      * @return String with file content
-     * @throws IOException error management for I/O
-     * @throws InterruptedException error management for Interruption
      */
-    private static String getRemoteFileContent(
+    public static InputStream getRemoteFileContentAsInputStream(
             final @NonNull String strRemoteFileUrl,
-            final Builder inBuilder) throws IOException, InterruptedException {
+            final Builder inBuilder) {
         final HttpRequest requestContent = inBuilder.GET().build();
         final String strFeedback = "I have prepared a GET request for " + strRemoteFileUrl;
         LogExposureClass.LOGGER.debug(strFeedback);
-        final HttpResponse<String> responseFull = CLIENT.send(requestContent, HttpResponse.BodyHandlers.ofString());
-        String fileContent = null;
-        final long responseCode = responseFull.statusCode();
-        if (responseCode == HTTP_ERROR_OK) {
-            exposeHttpResponseVersion(responseFull);
-            fileContent = responseFull.body();
-        } else {
-            LogExposureClass.standardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
+        InputStream fileContent = null;
+        HttpResponse<InputStream> responseFull;
+        try {
+            responseFull = CLIENT.send(requestContent, HttpResponse.BodyHandlers.ofInputStream());
+            final long responseCode = responseFull.statusCode();
+            if (responseCode == HTTP_ERROR_OK) {
+                exposeHttpResponseVersion(responseFull);
+                fileContent = responseFull.body();
+            } else {
+                responseFull.body().close();
+                LogExposureClass.standardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
+            }
+        } catch (IOException | InterruptedException e) {
+            final String strFeedbackErr = String.format("Input/Output Exception while attempting to read "
+                    + "remote XML from  URL %s as %s",
+                    strRemoteFileUrl,
+                    Arrays.toString(e.getStackTrace()));
+            LogExposureClass.LOGGER.error(strFeedbackErr);
         }
         return fileContent;
+    }
+
+    /**
+     * gets remote file content
+     * @return String with file content
+     */
+    public static InputStream getRemoteFileContentAsInputStream(
+            final @NonNull String strRemoteFileUrl) {
+        final URI inputUri = URI.create(strRemoteFileUrl);
+        final Builder builder = HttpRequest.newBuilder(inputUri)
+                .setOption(HttpOption.H3_DISCOVERY, Http3DiscoveryMode.ANY)
+                .timeout(Duration.ofSeconds(connectionTimeOut));
+        return getRemoteFileContentAsInputStream(strRemoteFileUrl, builder);
     }
 
     /**
@@ -165,7 +188,7 @@ public final class RequestClass {
                     }
                     break;
                 case ConfigurationClass.STR_CONTENT:
-                    final String fileContent = getRemoteFileContent(strRemoteFileUrl, builder);
+                    final String fileContent = getRemoteFileContentAsInputStream(strRemoteFileUrl, builder).toString();
                     if (fileContent != null
                             && !fileContent.isBlank()) {
                         fileProperties.put(ConfigurationClass.STR_CONTENT, fileContent);

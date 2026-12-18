@@ -1,8 +1,9 @@
 package io.github.pgdro.utilities.cli.commands;
 
 import io.github.pgdro.tools.core.InteractiveInputClass;
-import io.github.pgdro.tools.core.ProjectClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
+import io.github.pgdro.tools.core.project.ComponentsClass;
+import io.github.pgdro.tools.core.project.ProjectClass;
 import picocli.CommandLine;
 import picocli.CommandLine.Mixin;
 
@@ -27,14 +28,14 @@ public class AnalyzePomFiles implements Runnable {
     @Override
     public void run() {
         final String strFeedbackThis = String.format("For this project relevant POM information is: {%s}",
-                ProjectClass.ApplicationSubClass.getApplicationDetails());
+                ComponentsClass.ApplicationSubClass.getApplicationDetails());
         LogExposureClass.LOGGER.info(strFeedbackThis);
         final String[] inFiles = optFileNames.getInFileNames();
         for (final String strFileName : inFiles) {
             ProjectClass.setPomFile(strFileName);
             final String strFeedback = String.format("For given POM file %s relevant information is: {%s}",
                     strFileName,
-                    ProjectClass.ApplicationSubClass.getApplicationDetails());
+                    ComponentsClass.ApplicationSubClass.getApplicationDetails());
             LogExposureClass.LOGGER.info(strFeedback);
         }
     }

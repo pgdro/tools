@@ -2,11 +2,14 @@
 package io.github.pgdro.tools.dynamic.database;
 
 import io.github.pgdro.tools.core.ConfigurationClass;
-import io.github.pgdro.tools.core.ProjectClass;
 import io.github.pgdro.tools.core.ShellingClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
+import io.github.pgdro.tools.core.project.ComponentsClass;
+import io.github.pgdro.tools.core.project.LoaderClass;
+import io.github.pgdro.tools.core.project.ProjectClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseOperationsClass.ConnectivitySubClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseOperationsClass.ResultSettingSubClass;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -110,14 +113,14 @@ public final class DatabaseSpecificSnowflakeClass {
     private static String getSnowflakeJdbcDriverVersion(final String vSnowflakeId) {
         String vJdbcVersion = null;
         String vFoundIn = null;
-        final Map<String, Object> moduleMap = ProjectClass.getProjectModuleLibraries();
+        final Map<String, Object> moduleMap = ComponentsClass.ApplicationSubClass.getProjectModuleLibraries();
         if (moduleMap.containsKey(vSnowflakeId)) {
             vJdbcVersion = moduleMap.get(vSnowflakeId).toString();
             vFoundIn = "Modules";
         } else {
-            ProjectClass.LoaderSubClass.loadComponents();
+            LoaderClass.loadComponents();
             final Map<String, Object> projDependencies
-                    = ProjectClass.ComponentsSubClass.getProjectModelComponent("Dependencies");
+                    = ComponentsClass.getProjectModelComponent("Dependencies");
             if (projDependencies.containsKey(vSnowflakeId)) {
                 vJdbcVersion = projDependencies.get(vSnowflakeId).toString();
                 vFoundIn = "Dependencies";
