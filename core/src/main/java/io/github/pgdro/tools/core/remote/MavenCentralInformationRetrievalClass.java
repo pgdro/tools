@@ -49,7 +49,7 @@ public final class MavenCentralInformationRetrievalClass {
      */
     @NonNull
     public static String buildCentralMavenRepositoryUniformResourceLocator(@NonNull final String inPackage) {
-        LogExposureClass.standardizedLoggingSubClass.notMavenPackageWithIllegalStateExceptionThrown(inPackage);
+        LogExposureClass.StandardizedLoggingSubClass.notMavenPackageWithIllegalStateExceptionThrown(inPackage);
         return "https://repo1.maven.org/maven2/" + inPackage.replaceAll("[:.]", "/") + '/';
     }
 
@@ -70,7 +70,7 @@ public final class MavenCentralInformationRetrievalClass {
      * @param inPackage input Maven package
      */
     public static void setRelevantPackageName(@NonNull final String inPackage) {
-        LogExposureClass.standardizedLoggingSubClass.notMavenPackageWithIllegalStateExceptionThrown(inPackage);
+        LogExposureClass.StandardizedLoggingSubClass.notMavenPackageWithIllegalStateExceptionThrown(inPackage);
         strPackageName = inPackage;
         urlPackageRoot = buildMavenCentralRepositoryUniformResourceLocatorFromPackage();
         final Properties urlAttributes = RequestClass

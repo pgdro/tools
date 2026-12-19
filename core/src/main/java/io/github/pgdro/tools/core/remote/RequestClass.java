@@ -94,7 +94,7 @@ public final class RequestClass {
                 fileContent = responseFull.body();
             } else {
                 responseFull.body().close();
-                LogExposureClass.standardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
+                LogExposureClass.StandardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
             }
         } catch (IOException | InterruptedException e) {
             final String strFeedbackErr = String.format("Input/Output Exception while attempting to read "
@@ -102,6 +102,7 @@ public final class RequestClass {
                     strRemoteFileUrl,
                     Arrays.toString(e.getStackTrace()));
             LogExposureClass.LOGGER.error(strFeedbackErr);
+            Thread.currentThread().interrupt(); // NOPMD by Daniel Popiniuc on 19.12.2026, 10:47
         }
         return fileContent;
     }
@@ -157,7 +158,7 @@ public final class RequestClass {
                     .orElse(-1L);
             outProperties.put(ConfigurationClass.STR_SIZE, fileSize);
         } else {
-            LogExposureClass.standardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
+            LogExposureClass.StandardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
         }
         return outProperties;
     }

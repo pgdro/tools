@@ -6,10 +6,8 @@ import io.github.pgdro.tools.core.ShellingClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.project.ComponentsClass;
 import io.github.pgdro.tools.core.project.LoaderClass;
-import io.github.pgdro.tools.core.project.ProjectClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseOperationsClass.ConnectivitySubClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseOperationsClass.ResultSettingSubClass;
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -121,7 +119,8 @@ public final class DatabaseSpecificSnowflakeClass {
             LoaderClass.loadComponents();
             final Map<String, Object> projDependencies
                     = ComponentsClass.getProjectModelComponent("Dependencies");
-            if (projDependencies.containsKey(vSnowflakeId)) {
+            if (projDependencies != null
+                    && projDependencies.containsKey(vSnowflakeId)) {
                 vJdbcVersion = projDependencies.get(vSnowflakeId).toString();
                 vFoundIn = "Dependencies";
             }

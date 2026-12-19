@@ -113,10 +113,10 @@ public final class LogExposureClass {
     /**
      * Standardized Logging
      */
-    public final class standardizedLoggingSubClass {
+    public final class StandardizedLoggingSubClass {
 
         /** Constructor */
-        private standardizedLoggingSubClass() {
+        private StandardizedLoggingSubClass() {
             // intentionally blank
         }
 
