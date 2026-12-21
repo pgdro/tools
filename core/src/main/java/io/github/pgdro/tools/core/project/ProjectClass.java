@@ -199,7 +199,7 @@ public final class ProjectClass {
     /**
      * POM file handling from various sources
      */
-    private final class ProjectObjectModelHandlingSubClass {
+    private static final class ProjectObjectModelHandlingSubClass {
 
         private static Model getBufferedReaderIntoModel(final BufferedReader inBuffRead) {
             Model model = null;
