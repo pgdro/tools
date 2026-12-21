@@ -35,24 +35,26 @@ public final class ComponentsClass {
     public static Map<String, Object> getProjectModelComponent(final String strComponentName) {
         Map<String, Object> mapToReturn = new ConcurrentHashMap<>();
         final Model thisPrjModel = ProjectClass.getProjectModel();
-        switch(strComponentName) {
-            case ApplicationSubClass.STR_PLUGINS_BUILD:
-                if (thisPrjModel.getBuild() != null) {
-                    mapToReturn = getBuildPlugins(thisPrjModel);
-                }
-                break;
-            case ConfigurationClass.STR_DEPENDENCIES:
-                if (thisPrjModel.getDependencies() != null) {
-                    mapToReturn = getDependencies(thisPrjModel);
-                }
-                break;
-            case ApplicationSubClass.STR_PLUGINS_PRFLE:
-                if (thisPrjModel.getProfiles() != null) {
-                    mapToReturn = getProfilePlugins(thisPrjModel);
-                }
-                break;
-            default:
-                break;
+        if (thisPrjModel != null) {
+            switch(strComponentName) {
+                case ApplicationSubClass.STR_PLUGINS_BUILD:
+                    if (thisPrjModel.getBuild() != null) {
+                        mapToReturn = getBuildPlugins(thisPrjModel);
+                    }
+                    break;
+                case ConfigurationClass.STR_DEPENDENCIES:
+                    if (thisPrjModel.getDependencies() != null) {
+                        mapToReturn = getDependencies(thisPrjModel);
+                    }
+                    break;
+                case ApplicationSubClass.STR_PLUGINS_PRFLE:
+                    if (thisPrjModel.getProfiles() != null) {
+                        mapToReturn = getProfilePlugins(thisPrjModel);
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
         return mapToReturn;
     }
