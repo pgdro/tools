@@ -1,0 +1,166 @@
+package io.github.pgdro.tools.dynamic;
+
+import io.github.pgdro.tools.core.log.LogExposureClass;
+import io.github.pgdro.tools.core.remote.RequestClass;
+
+import java.io.IOException;
+import java.net.http.HttpResponse;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * GitHub API version retriever
+ */
+public final class GithubApiClass {
+    /** Variable for JSON content */
+    private final JsonMapper json = JsonMapper.builder().build();
+
+    /** Enumeration for types of Time-stamp */
+    public enum TimestampKind {
+        RELEASE_PUBLISHED_AT,
+        TAG_COMMIT_TIME
+    }
+    /** Enumeration for in scope things */
+    public enum VersionSource {
+        LATEST_RELEASE,
+        NEWEST_STABLE_RELEASE,
+        NEWEST_TAG
+    }
+
+    public record LatestVersion(
+            String tag,
+            Instant timestamp,
+            TimestampKind timestampKind,
+            VersionSource source
+    ) {}
+
+    /**
+     * get latest Release / Stable or Newest tag
+     * @param owner Github repository Owner
+     * @param repo Github repository Name
+     * @return content
+     */
+    public LatestVersion latest(final String owner, final String repo) {
+        return latestRelease(owner, repo)
+                .or(() -> newestStableRelease(owner, repo))
+                .or(() -> newestTag(owner, repo))
+                .orElseThrow(() -> new NoSuchElementException(
+                        "No usable GitHub release or tag found for %s/%s"
+                                .formatted(owner, repo)));
+    }
+
+    private Optional<LatestVersion> latestRelease(String owner, String repo) {
+        final HttpResponse<String> response =
+                RequestClass.RequestsGitHubSubClass.getSomethingSpecific("LatestReleases", owner, repo);
+        if (response.statusCode() == RequestClass.HTTP_ERROR_NOT_FOUND) {
+            return Optional.empty();
+        }
+        final JsonNode release = json.readTree(response.body());
+        return Optional.of(new LatestVersion(
+                release.get("tag_name").asString(),
+                Instant.parse(release.get("published_at").asString()),
+                TimestampKind.RELEASE_PUBLISHED_AT,
+                VersionSource.LATEST_RELEASE));
+    }
+
+    private Optional<LatestVersion> newestStableRelease(String owner, String repo) {
+        final HttpResponse<String> response =
+                RequestClass.RequestsGitHubSubClass.getSomethingSpecific(
+                        "OneHundredMostRecentReleases",
+                        owner,
+                        repo);
+        if (response == null) {
+            return Optional.empty();
+        }
+        Optional<LatestVersion> versReturn = null;
+        try {
+            final JsonNode releases = json.readTree(response.body());
+            versReturn = RequestsSubClass.nodes(releases)
+                    .filter(release -> !release.get("draft").asBoolean())
+                    .filter(release -> !release.get("prerelease").asBoolean())
+                    .filter(release -> release.hasNonNull("published_at"))
+                    .map(release -> new LatestVersion(
+                            release.get("tag_name").asString(),
+                            Instant.parse(release.get("published_at").asString()),
+                            TimestampKind.RELEASE_PUBLISHED_AT,
+                            VersionSource.NEWEST_STABLE_RELEASE))
+                    .max(Comparator.comparing(LatestVersion::timestamp));
+        } catch (JacksonException e) {
+            final String strFeedbackErr = String.format("JacksonException while attempting to read "
+                    + "newest stable release from most recent 100 releases %s",
+                    Arrays.toString(e.getStackTrace()));
+            LogExposureClass.LOGGER.error(strFeedbackErr);
+        }
+        return versReturn;
+    }
+
+    private Optional<LatestVersion> newestTag(String owner, String repo) {
+        Optional<LatestVersion> versReturn = null;
+        try {
+            //final JsonNode tags = json.readTree(response.body());
+            final String urlToRun = 
+                    RequestClass.RequestsGitHubSubClass.buildSpecificUrlAsString(
+                            "OneHundredMostRecentTags",
+                            owner,
+                            repo);
+            JsonNode tags = RequestsSubClass.readArray(urlToRun);
+            versReturn = RequestsSubClass.nodes(tags)
+                    .map(tag -> {
+                        String name = tag.get("name").asString();
+                        String commitSha = tag.at("/commit/sha").asString();
+                        Instant commitTime = RequestsSubClass.commitTime(owner, repo, commitSha);
+                        return new LatestVersion(
+                                name,
+                                commitTime,
+                                TimestampKind.TAG_COMMIT_TIME,
+                                VersionSource.NEWEST_TAG);
+                    })
+                    .max(Comparator.comparing(LatestVersion::timestamp));
+        } catch (JacksonException e) {
+            final String strFeedbackErr = String.format("JacksonException while attempting to read "
+                    + "most recent 100 tags %s",
+                    Arrays.toString(e.getStackTrace()));
+            LogExposureClass.LOGGER.error(strFeedbackErr);
+        }
+        return versReturn;
+    }
+
+    /**
+     * List and Maps management
+     */
+    private final class RequestsSubClass {
+        /** Variable for json parser */
+        private final static JsonMapper jsonSub = JsonMapper.builder().build();
+
+        private static Instant commitTime(String owner, String repo, String sha) {
+            final HttpResponse<String> response = RequestClass.RequestsGitHubSubClass.getCommits(owner, repo, sha);
+            RequestClass.ensureSuccess(response);
+            final JsonNode commit = jsonSub.readTree(response.body());
+            return OffsetDateTime
+                    .parse(commit.at("/commit/committer/date").asString())
+                    .toInstant();
+        }
+
+        private static Stream<JsonNode> nodes(JsonNode array) {
+            return StreamSupport.stream(array.spliterator(), false);
+        }
+
+        private static JsonNode readArray(String url) {
+            final HttpResponse<String> response = RequestClass.RequestsGitHubSubClass.getGithubApiUrlResponse(url);
+            RequestClass.ensureSuccess(response);
+            return jsonSub.readTree(response.body());
+        }
+
+    }
+
+}

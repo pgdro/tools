@@ -1,6 +1,7 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
 package io.github.pgdro.tools.core.remote;
 
+import io.github.pgdro.tools.core.BasicStructuresClass;
 import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.time.TimeLocalizationClass;
@@ -62,6 +63,20 @@ public final class RequestClass {
             LogExposureClass.LOGGER.error(strFeedback);
         }
         return urlReturn;
+    }
+
+    /**
+     * Ensuring proper response
+     * @param response input response to evaluate
+     */
+    public static void ensureSuccess(HttpResponse<String> response) {
+        if (response.statusCode() < RequestClass.HTTP_ERROR_OK
+                || response.statusCode() >= RequestClass.HTTP_ERROR_MULTIPLE_CHOICES) {
+            throw new IllegalStateException(
+                    "GitHub API returned HTTP %d: %s".formatted(
+                            response.statusCode(),
+                            response.body()));
+        }
     }
 
     /**
@@ -224,6 +239,126 @@ public final class RequestClass {
      */
     public static void setConnectionTimeOut(final Long inConnTimeOut) {
         connectionTimeOut = inConnTimeOut;
+    }
+    /**
+     * List and Maps management
+     */
+    public static final class RequestsGitHubSubClass {
+        /** Variable for GitHub API */
+        private static final Properties propGitHubApi = new Properties();
+        /** Variable for GitHub API url */
+        private static String urlGitHubApi;
+
+        static {
+            loadGitHubApiConfiguration();
+        }
+
+        /**
+         * Construct
+         */
+        private RequestsGitHubSubClass() {
+            // intentionally blank
+        }
+
+        /**
+         * URL builder
+         * @param owner Github repository Owner
+         * @param repo Github repository Name
+         * @return String
+         */
+        public static String buildSpecificUrlAsString(
+                final String inSpecific,
+                final String owner,
+                final String repo) {
+            final String strUrlPattern = switch (inSpecific) {
+                case "LatestReleases"               -> "%s/repos/%s/%s/releases/latest";
+                case "OneHundredMostRecentReleases" -> "%s/repos/%s/%s/releases?per_page=30";
+                case "OneHundredMostRecentTags"     -> "%s/repos/%s/%s/tags?per_page=30";
+                default -> {
+                    final String strFeedbackErr = LogExposureClass.getUnsupportedFeatures(
+                            inSpecific,
+                            StackWalker.getInstance().walk(frames
+                                    -> frames.findFirst().map(frame
+                                    -> frame.getClassName() + "." + frame.getMethodName())
+                                    .orElse(LogExposureClass.STR_I18N_UNKN)));
+                    throw new UnsupportedOperationException(strFeedbackErr);
+                }
+            };
+            return strUrlPattern.formatted(urlGitHubApi, owner, repo);
+        }
+
+        private static void loadGitHubApiConfiguration() {
+            final String[] varsToPick = {"accept", "timeoutSeconds", "url", "version"};
+            final Properties webProperties =
+                    BasicStructuresClass
+                            .PropertiesReaderSubClass
+                            .getVariableFromProjectProperties("/github.properties", varsToPick);
+            propGitHubApi.putAll(webProperties);
+            urlGitHubApi = webProperties.getProperty("url");
+            final long secondsTimeOut = Long.parseUnsignedLong(webProperties.getProperty("timeoutSeconds"));
+            RequestClass.setConnectionTimeOut(secondsTimeOut);
+        }
+
+        /**
+         * Get a String response via HTTP
+         * @param url requested URL
+         * @return content
+         */
+        public static HttpResponse<String> getGithubApiUrlResponse(final String url) {
+            LogExposureClass.LOGGER.info("About to raise a request to {}", url);
+            final HttpRequest requestContent = getHttpRequestForGitHubApi(url);
+            HttpResponse<String> outRespose = null;
+            try {
+                outRespose = CLIENT.send(requestContent, HttpResponse.BodyHandlers.ofString());
+            } catch (IOException | InterruptedException e) {
+                final String strFeedback = String.format(
+                        "Input/Output Exception while attempting to read remote URL {} as {}",
+                        url,
+                        Arrays.toString(e.getStackTrace()));
+                LogExposureClass.LOGGER.error(strFeedback);
+            }
+            return outRespose;
+        }
+
+        /**
+         * Commits gatherer
+         * @param owner Github repository Owner
+         * @param repo Github repository Name
+         * @param sha Github repository commit SHA value
+         * @return content
+         */
+        public static HttpResponse<String> getCommits(final String owner, final String repo, final String sha) {
+            return getGithubApiUrlResponse("%s/repos/%s/%s/commits/%s".formatted(urlGitHubApi, owner, repo, sha));
+        }
+
+        private static HttpRequest getHttpRequestForGitHubApi(final String url) {
+            final Builder request = HttpRequest.newBuilder(URI.create(url))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("Accept", propGitHubApi.getProperty("accept"))
+                    .header("X-GitHub-Api-Version", propGitHubApi.getProperty("version"))
+                    .GET();
+            final String token = System.getenv("GITHUB_TOKEN");
+            if (token != null
+                     && !token.isBlank()) {
+                request.header("Authorization", "Bearer " + token);
+            }
+            return request.build();
+        }
+
+        /**
+         * Most-recent release
+         * @param owner Github repository Owner
+         * @param repo Github repository Name
+         * @return content
+         */
+        public static HttpResponse<String> getSomethingSpecific(
+                final String inSpecific,
+                final String owner,
+                final String repo) {
+            final String strUrlPattern = buildSpecificUrlAsString(inSpecific, owner, repo);
+            return getGithubApiUrlResponse(strUrlPattern.formatted(urlGitHubApi, owner, repo));
+        }
+
     }
 
 }
