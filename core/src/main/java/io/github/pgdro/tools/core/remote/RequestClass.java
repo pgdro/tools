@@ -31,7 +31,7 @@ public final class RequestClass {
     /** Variable for Time Out connectivity */
     private static Long connectionTimeOut = 5L;
     /** Constant for Binary content accepted via HTTP */
-    private static String HTTP_ACEPT_BINARY = "application/octet-stream";
+    private static final String HTTP_ACEPT_BINARY = "application/octet-stream";
     /** Constant for HTTP Error code 200 */
     public static final Long HTTP_ERROR_OK = 200L;
     /** Constant for HTTP Error code 300 */
@@ -204,7 +204,7 @@ public final class RequestClass {
                     }
                     break;
                 case ConfigurationClass.STR_CONTENT:
-                    try (final InputStream inStream = getRemoteFileContentAsInputStream(strRemoteFileUrl, builder)) {
+                    try (InputStream inStream = getRemoteFileContentAsInputStream(strRemoteFileUrl, builder)) {
                         final String fileContent = new String(inStream.readAllBytes(), StandardCharsets.UTF_8);
                         if (fileContent != null
                                 && !fileContent.isBlank()) {
