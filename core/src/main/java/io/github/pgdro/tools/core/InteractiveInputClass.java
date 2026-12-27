@@ -4,7 +4,6 @@ package io.github.pgdro.tools.core;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.project.ProjectClass;
 import io.github.pgdro.tools.core.time.TimingClass;
-
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import org.apache.maven.model.Model;

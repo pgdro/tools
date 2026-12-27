@@ -16,6 +16,8 @@ import java.net.http.HttpOption.Http3DiscoveryMode;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.Builder;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -28,6 +30,8 @@ import org.jspecify.annotations.NonNull;
 public final class RequestClass {
     /** Variable for Time Out connectivity */
     private static Long connectionTimeOut = 5L;
+    /** Constant for Binary content accepted via HTTP */
+    private static String HTTP_ACEPT_BINARY = "application/octet-stream";
     /** Constant for HTTP Error code 200 */
     public static final Long HTTP_ERROR_OK = 200L;
     /** Constant for HTTP Error code 300 */
@@ -69,13 +73,12 @@ public final class RequestClass {
      * Ensuring proper response
      * @param response input response to evaluate
      */
-    public static void ensureSuccess(HttpResponse<String> response) {
+    public static void ensureSuccess(HttpResponse<?> response) {
         if (response.statusCode() < RequestClass.HTTP_ERROR_OK
                 || response.statusCode() >= RequestClass.HTTP_ERROR_MULTIPLE_CHOICES) {
-            throw new IllegalStateException(
-                    "GitHub API returned HTTP %d: %s".formatted(
-                            response.statusCode(),
-                            response.body()));
+            throw new IllegalStateException("GitHub API returned HTTP %d: %s".formatted(
+                    response.statusCode(),
+                    response.body()));
         }
     }
 
@@ -193,6 +196,7 @@ public final class RequestClass {
             final Builder builder = HttpRequest.newBuilder(inputUri)
                     .setOption(HttpOption.H3_DISCOVERY, Http3DiscoveryMode.ANY)
                     .timeout(Duration.ofSeconds(connectionTimeOut));
+            LogExposureClass.LOGGER.info("About to get a remote url {} using {} method...", strRemoteFileUrl, inWhat);
             switch(inWhat) {
                 case "AttributesFromHeader":
                     final Properties headerAttributes = getRemoteFileHeaderAttributes(strRemoteFileUrl, builder);
@@ -204,10 +208,12 @@ public final class RequestClass {
                     }
                     break;
                 case ConfigurationClass.STR_CONTENT:
-                    final String fileContent = getRemoteFileContentAsInputStream(strRemoteFileUrl, builder).toString();
-                    if (fileContent != null
-                            && !fileContent.isBlank()) {
-                        fileProperties.put(ConfigurationClass.STR_CONTENT, fileContent);
+                    try (final InputStream inStream = getRemoteFileContentAsInputStream(strRemoteFileUrl, builder)) {
+                        final String fileContent = new String(inStream.readAllBytes(), StandardCharsets.UTF_8);
+                        if (fileContent != null
+                                && !fileContent.isBlank()) {
+                            fileProperties.put(ConfigurationClass.STR_CONTENT, fileContent);
+                        }
                     }
                     break;
                 default:
@@ -287,12 +293,27 @@ public final class RequestClass {
             return strUrlPattern.formatted(urlGitHubApi, owner, repo);
         }
 
+        /**
+         * Download binary file logic
+         * @param url input URL for remote file
+         * @param outPath local path to store intended file
+         */
+        public static void downloadBinaryFile(final String url, final Path outPath) {
+            final HttpRequest inRequest = getHttpRequestForGitHubApi(url, HTTP_ACEPT_BINARY);
+            try {
+                LogExposureClass.LOGGER.info("Attempting to download following url {} as file into {}", url, outPath);
+                final HttpResponse<Path> outRespose = CLIENT.send(inRequest, HttpResponse.BodyHandlers.ofFile(outPath));
+                ensureSuccess(outRespose);
+            } catch (IOException | InterruptedException e) {
+                logResponseException(url, Arrays.toString(e.getStackTrace()));
+            }
+        }
+
         private static void loadGitHubApiConfiguration() {
-            final String[] varsToPick = {"accept", "timeoutSeconds", "url", "version"};
-            final Properties webProperties =
-                    BasicStructuresClass
-                            .PropertiesReaderSubClass
-                            .getVariableFromProjectProperties("/github.properties", varsToPick);
+            final String[] varsToPick = {"acceptJson", "timeoutSeconds", "url", "version"};
+            final Properties webProperties = BasicStructuresClass
+                    .PropertiesReaderSubClass
+                    .getVariableFromProjectProperties("/github.properties", varsToPick);
             propGitHubApi.putAll(webProperties);
             urlGitHubApi = webProperties.getProperty("url");
             final long secondsTimeOut = Long.parseUnsignedLong(webProperties.getProperty("timeoutSeconds"));
@@ -311,11 +332,7 @@ public final class RequestClass {
             try {
                 outRespose = CLIENT.send(requestContent, HttpResponse.BodyHandlers.ofString());
             } catch (IOException | InterruptedException e) {
-                final String strFeedback = String.format(
-                        "Input/Output Exception while attempting to read remote URL {} as {}",
-                        url,
-                        Arrays.toString(e.getStackTrace()));
-                LogExposureClass.LOGGER.error(strFeedback);
+                logResponseException(url, Arrays.toString(e.getStackTrace()));
             }
             return outRespose;
         }
@@ -332,9 +349,14 @@ public final class RequestClass {
         }
 
         private static HttpRequest getHttpRequestForGitHubApi(final String url) {
+            final String acceptJson = propGitHubApi.getProperty("acceptJson");
+            return getHttpRequestForGitHubApi(url, acceptJson);
+        }
+
+        private static HttpRequest getHttpRequestForGitHubApi(final String url, final String accept) {
             final Builder request = HttpRequest.newBuilder(URI.create(url))
                     .timeout(Duration.ofSeconds(15))
-                    .header("Accept", propGitHubApi.getProperty("accept"))
+                    .header("Accept", accept)
                     .header("X-GitHub-Api-Version", propGitHubApi.getProperty("version"))
                     .GET();
             final String token = System.getenv("GITHUB_TOKEN");
@@ -357,6 +379,13 @@ public final class RequestClass {
                 final String repo) {
             final String strUrlPattern = buildSpecificUrlAsString(inSpecific, owner, repo);
             return getGithubApiUrlResponse(strUrlPattern.formatted(urlGitHubApi, owner, repo));
+        }
+
+        private static void logResponseException(final String url, final String exceptionTrace) {
+            LogExposureClass.LOGGER.error(
+                    "Input/Output Exception while attempting to read remote URL {} as {}",
+                    url,
+                    exceptionTrace);
         }
 
     }

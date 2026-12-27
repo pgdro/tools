@@ -2,8 +2,6 @@ package io.github.pgdro.tools.dynamic;
 
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.remote.RequestClass;
-
-import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -13,9 +11,9 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -30,6 +28,7 @@ public final class GithubApiClass {
         RELEASE_PUBLISHED_AT,
         TAG_COMMIT_TIME
     }
+
     /** Enumeration for in scope things */
     public enum VersionSource {
         LATEST_RELEASE,
@@ -43,6 +42,17 @@ public final class GithubApiClass {
             TimestampKind timestampKind,
             VersionSource source
     ) {}
+
+    /**
+     * Assets node exposure
+     * @param owner Github repository Owner
+     * @param repo Github repository Name
+     * @return JsonNode
+     */
+    public JsonNode assets(final String owner, final String repo) {
+        final JsonNode release = latestReleaseAsJsonNode(owner, repo);
+        return release.get("assets");
+    }
 
     /**
      * get latest Release / Stable or Newest tag
@@ -59,13 +69,22 @@ public final class GithubApiClass {
                                 .formatted(owner, repo)));
     }
 
-    private Optional<LatestVersion> latestRelease(String owner, String repo) {
-        final HttpResponse<String> response =
-                RequestClass.RequestsGitHubSubClass.getSomethingSpecific("LatestReleases", owner, repo);
+    private JsonNode latestReleaseAsJsonNode(final String owner, final String repo) {
+        final HttpResponse<String> response = RequestClass
+                .RequestsGitHubSubClass
+                .getSomethingSpecific("LatestReleases", owner, repo);
         if (response.statusCode() == RequestClass.HTTP_ERROR_NOT_FOUND) {
+            final ObjectMapper mapper = new ObjectMapper();
+            return mapper.createObjectNode();
+        }
+        return json.readTree(response.body());
+    }
+
+    private Optional<LatestVersion> latestRelease(String owner, String repo) {
+        final JsonNode release = latestReleaseAsJsonNode(owner, repo);
+        if (release.isEmpty()) {
             return Optional.empty();
         }
-        final JsonNode release = json.readTree(response.body());
         return Optional.of(new LatestVersion(
                 release.get("tag_name").asString(),
                 Instant.parse(release.get("published_at").asString()),
@@ -74,11 +93,10 @@ public final class GithubApiClass {
     }
 
     private Optional<LatestVersion> newestStableRelease(String owner, String repo) {
-        final HttpResponse<String> response =
-                RequestClass.RequestsGitHubSubClass.getSomethingSpecific(
-                        "OneHundredMostRecentReleases",
-                        owner,
-                        repo);
+        final HttpResponse<String> response = RequestClass.RequestsGitHubSubClass.getSomethingSpecific(
+                "OneHundredMostRecentReleases",
+                owner,
+                repo);
         if (response == null) {
             return Optional.empty();
         }
@@ -108,11 +126,10 @@ public final class GithubApiClass {
         Optional<LatestVersion> versReturn = null;
         try {
             //final JsonNode tags = json.readTree(response.body());
-            final String urlToRun = 
-                    RequestClass.RequestsGitHubSubClass.buildSpecificUrlAsString(
-                            "OneHundredMostRecentTags",
-                            owner,
-                            repo);
+            final String urlToRun = RequestClass.RequestsGitHubSubClass.buildSpecificUrlAsString(
+                    "OneHundredMostRecentTags",
+                    owner,
+                    repo);
             JsonNode tags = RequestsSubClass.readArray(urlToRun);
             versReturn = RequestsSubClass.nodes(tags)
                     .map(tag -> {
@@ -140,7 +157,7 @@ public final class GithubApiClass {
      */
     private final class RequestsSubClass {
         /** Variable for json parser */
-        private final static JsonMapper jsonSub = JsonMapper.builder().build();
+        private static final JsonMapper jsonSub = JsonMapper.builder().build();
 
         private static Instant commitTime(String owner, String repo, String sha) {
             final HttpResponse<String> response = RequestClass.RequestsGitHubSubClass.getCommits(owner, repo, sha);

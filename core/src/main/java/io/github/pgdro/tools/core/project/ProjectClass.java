@@ -156,9 +156,8 @@ public final class ProjectClass {
     public static void loadProjectModel() {
         prjModel = getProjectModelContent(pomFile);
         prjParentModel = getProjectModelContent(pomParentFile);
-        final String localGroupId = prjModel.getGroupId() == null ?
-                prjModel.getParent().getGroupId() :
-                    prjModel.getGroupId();
+        final String localGroupId = prjModel.getGroupId() == null
+                ? prjModel.getParent().getGroupId() : prjModel.getGroupId();
         POM_MAP.put("groupId", localGroupId);
         LoaderClass.loadComponents();
         final String localVersion = getProjectVersion(getProjectModel());

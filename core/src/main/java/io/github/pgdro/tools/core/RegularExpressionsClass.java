@@ -325,8 +325,8 @@ public final class RegularExpressionsClass {
                         if (text.contains("compliance-snowflake")) {
                             return text;
                         } else {
-                            final String strUrl = MavenCentralInformationRetrievalClass.
-                                    buildCentralMavenRepositoryUniformResourceLocator(text);
+                            final String strUrl = MavenCentralInformationRetrievalClass
+                                    .buildCentralMavenRepositoryUniformResourceLocator(text);
                             return String.format("<a href=\"%s\" target=\"_blank\">%s</a>", strUrl, text);
                         }
                     }

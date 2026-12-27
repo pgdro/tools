@@ -133,10 +133,10 @@ public final class LogExposureClass {
         }
 
         /**
-         * Log a invalid Maven package and 
+         * Log a invalid Maven package and
          * @param inPackage input Maven Package
          */
-        public static final void notMavenPackageWithIllegalStateExceptionThrown(@NonNull final String inPackage) {
+        public static void notMavenPackageWithIllegalStateExceptionThrown(@NonNull final String inPackage) {
             if (!StringingClass.StringEvaluationSubClass.isStringActuallyMavenPackage(inPackage)) {
                 final String strFeedback = "Given String is not a Maven package...";
                 LOGGER.error(strFeedback);

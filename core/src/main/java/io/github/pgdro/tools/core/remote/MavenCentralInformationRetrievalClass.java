@@ -141,7 +141,7 @@ public final class MavenCentralInformationRetrievalClass {
                 .toString()
                 .trim()
                 .toLowerCase(Locale.ENGLISH);
-        packageProperties.setProperty("Checksum Algorythm", DEFAULT_ALGO);
+        packageProperties.setProperty("Checksum Algorythm", chkSumAlgorithm);
         packageProperties.setProperty("Checksum Value", checksumValue);
         final Properties urlAttributes = RequestClass
                 .requestHttpFile(strRemoteFileUrl, "AttributesFromHeader");
