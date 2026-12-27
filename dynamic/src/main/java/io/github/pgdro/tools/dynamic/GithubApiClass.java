@@ -20,6 +20,8 @@ import tools.jackson.databind.json.JsonMapper;
  * GitHub API version retriever
  */
 public final class GithubApiClass {
+    /** Constant for publishing time */
+    private final String STR_PUBLISHED_AT = "published_at";
     /** Variable for JSON content */
     private final JsonMapper json = JsonMapper.builder().build();
 
@@ -87,7 +89,7 @@ public final class GithubApiClass {
         }
         return Optional.of(new LatestVersion(
                 release.get("tag_name").asString(),
-                Instant.parse(release.get("published_at").asString()),
+                Instant.parse(release.get(STR_PUBLISHED_AT).asString()),
                 TimestampKind.RELEASE_PUBLISHED_AT,
                 VersionSource.LATEST_RELEASE));
     }
@@ -100,16 +102,16 @@ public final class GithubApiClass {
         if (response == null) {
             return Optional.empty();
         }
-        Optional<LatestVersion> versReturn = null;
+        Optional<LatestVersion> versReturn = Optional.empty();
         try {
             final JsonNode releases = json.readTree(response.body());
             versReturn = RequestsSubClass.nodes(releases)
                     .filter(release -> !release.get("draft").asBoolean())
                     .filter(release -> !release.get("prerelease").asBoolean())
-                    .filter(release -> release.hasNonNull("published_at"))
+                    .filter(release -> release.hasNonNull(STR_PUBLISHED_AT))
                     .map(release -> new LatestVersion(
                             release.get("tag_name").asString(),
-                            Instant.parse(release.get("published_at").asString()),
+                            Instant.parse(release.get(STR_PUBLISHED_AT).asString()),
                             TimestampKind.RELEASE_PUBLISHED_AT,
                             VersionSource.NEWEST_STABLE_RELEASE))
                     .max(Comparator.comparing(LatestVersion::timestamp));
@@ -123,9 +125,8 @@ public final class GithubApiClass {
     }
 
     private Optional<LatestVersion> newestTag(String owner, String repo) {
-        Optional<LatestVersion> versReturn = null;
+        Optional<LatestVersion> versReturn = Optional.empty();
         try {
-            //final JsonNode tags = json.readTree(response.body());
             final String urlToRun = RequestClass.RequestsGitHubSubClass.buildSpecificUrlAsString(
                     "OneHundredMostRecentTags",
                     owner,

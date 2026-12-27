@@ -115,11 +115,7 @@ public final class RequestClass {
                 LogExposureClass.StandardizedLoggingSubClass.logImproperStatusCode(strRemoteFileUrl, responseCode);
             }
         } catch (IOException | InterruptedException e) {
-            final String strFeedbackErr = String.format("Input/Output Exception while attempting to read "
-                    + "remote XML from  URL %s as %s",
-                    strRemoteFileUrl,
-                    Arrays.toString(e.getStackTrace()));
-            LogExposureClass.LOGGER.error(strFeedbackErr);
+            LogExposureClass.exposeInputOutputException(Arrays.toString(e.getStackTrace()));
             Thread.currentThread().interrupt(); // NOPMD by Daniel Popiniuc on 19.12.2026, 10:47
         }
         return fileContent;
@@ -306,6 +302,7 @@ public final class RequestClass {
                 ensureSuccess(outRespose);
             } catch (IOException | InterruptedException e) {
                 logResponseException(url, Arrays.toString(e.getStackTrace()));
+                Thread.currentThread().interrupt(); // NOPMD by Daniel Popiniuc on 27.12.2026, 12:47
             }
         }
 
@@ -333,6 +330,7 @@ public final class RequestClass {
                 outRespose = CLIENT.send(requestContent, HttpResponse.BodyHandlers.ofString());
             } catch (IOException | InterruptedException e) {
                 logResponseException(url, Arrays.toString(e.getStackTrace()));
+                Thread.currentThread().interrupt(); // NOPMD by Daniel Popiniuc on 27.12.2026, 12:47
             }
             return outRespose;
         }
