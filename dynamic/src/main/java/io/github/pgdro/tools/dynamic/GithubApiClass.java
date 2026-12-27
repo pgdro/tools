@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class GithubApiClass {
     /** Constant for publishing time */
-    private final String STR_PUBLISHED_AT = "published_at";
+    private static final String STR_PUBLISHED_AT = "published_at";
     /** Variable for JSON content */
     private final JsonMapper json = JsonMapper.builder().build();
 
