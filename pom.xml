@@ -49,7 +49,7 @@
     </modules>
 
     <properties>
-        <revision>2.6.0</revision>
+        <revision>2.6.1</revision>
         <!-- File encoding properties -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -64,7 +64,7 @@
         <jackson-databind.version>3.3.1</jackson-databind.version>
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
         <jspecify.version>1.0.1</jspecify.version>
-        <jte.version>3.2.5</jte.version>
+        <jte.version>3.3.0</jte.version>
         <jte-runtime.version>3.2.5</jte-runtime.version>
         <junit-jupiter-api.version>6.1.3</junit-jupiter-api.version>
         <logback-classic.version>1.6.10</logback-classic.version>
@@ -79,7 +79,7 @@
         <!-- Build Plugin versions -->
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <depgraph-maven-plugin.version>4.0.6</depgraph-maven-plugin.version>
-        <flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
+        <flatten-maven-plugin.version>1.10.2</flatten-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
         <maven-check-license.version>1.5.0</maven-check-license.version>
@@ -255,6 +255,26 @@
     <build>
         <pluginManagement>
             <plugins>
+                <plugin>
+                    <groupId>gg.jte</groupId>
+                    <artifactId>jte-maven-plugin</artifactId>
+                    <version>${jte.version}</version>
+                    <configuration>
+                        <!-- This is the directory where your .jte files are located. -->
+                        <sourceDirectory>${project.basedir}/src/main/resources/web/templates</sourceDirectory>
+                        <!-- This is the directory where compiled templates are located. -->
+                        <targetDirectory>${project.build.directory}/jte-classes</targetDirectory>
+                        <contentType>Html</contentType>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <phase>process-classes</phase>
+                            <goals>
+                                <goal>precompile</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
                 <!-- Source: https://github.com/codemonstur/maven-check-license -->
                 <!-- Binaries: https://repo1.maven.org/maven2/com/github/codemonstur/maven-check-license/ -->
                 <!-- Description: A maven plugin for checking licenses of dependencies -->

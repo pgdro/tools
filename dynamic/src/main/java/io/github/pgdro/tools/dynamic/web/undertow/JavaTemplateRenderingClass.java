@@ -47,6 +47,7 @@ public final class JavaTemplateRenderingClass {
         final long contentLength = output.getContentLength();
         header.put(Headers.CONTENT_TYPE, contentTypeValue);
         header.put(Headers.CONTENT_LENGTH, String.valueOf(contentLength));
+        header.put(Headers.CONTENT_ENCODING, "UTF-8");
         header.put(Headers.CONTENT_DISPOSITION, contentDispositn);
     }
 
