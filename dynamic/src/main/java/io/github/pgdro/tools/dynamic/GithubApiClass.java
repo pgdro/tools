@@ -189,13 +189,6 @@ public final class GithubApiClass {
     }
 
     /**
-     * Downloading logic
-     */
-    private final class DownlodingSubClass {
-
-    }
-
-    /**
      * List and Maps management
      */
     private final class RequestsSubClass {
