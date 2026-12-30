@@ -29,6 +29,10 @@ import picocli.CommandLine.Mixin;
 public class GetLatestVersionForGithubRepositories implements Runnable {
     /** Constant for "ProductKit" */
     private static final String STR_PROD_KIT = "ProductKit";
+    /** Constant for "ProductRepository" */
+    private static final String STR_PROD_OWNER = "ProductOwner";
+    /** Constant for "ProductRepository" */
+    private static final String STR_PROD_REPO = "ProductRepository";
     /** Variable for output folder */
     private static Path outDir;
     /** Variable for GithubApiClass */
@@ -85,14 +89,14 @@ public class GetLatestVersionForGithubRepositories implements Runnable {
             final String strFeedbackX = String.format(
                     "Seems kit file %s from %s/%s repository has already been downloaded on local disk as %s",
                     kitLocal,
-                    crtRecord.getProperty("ProductOwner"),
-                    crtRecord.getProperty("ProductRepository"),
+                    crtRecord.getProperty(STR_PROD_OWNER),
+                    crtRecord.getProperty(STR_PROD_REPO),
                     kitLocal);
             LogExposureClass.LOGGER.info(strFeedbackX);
         } else {
             resolver.downloadFileFromReleaseAssets(
-                    crtRecord.getProperty("ProductOwner"),
-                    crtRecord.getProperty("ProductRepository"),
+                    crtRecord.getProperty(STR_PROD_OWNER),
+                    crtRecord.getProperty(STR_PROD_REPO),
                     kitName,
                     outDir);
         }
@@ -123,8 +127,8 @@ public class GetLatestVersionForGithubRepositories implements Runnable {
                     .ResultSettingSubClass
                     .getResultSetStandardized(sqLiteStatement, rsProperties, new Properties());
             relevantReleases.forEach(crtRecord -> {
-                final String crtOwner = crtRecord.getProperty("ProductOwner");
-                final String crtRepository = crtRecord.getProperty("ProductRepository");
+                final String crtOwner = crtRecord.getProperty(STR_PROD_OWNER);
+                final String crtRepository = crtRecord.getProperty(STR_PROD_REPO);
                 final String crtGitHub = crtRecord.getProperty("GitHubPackageName");
                 final LatestVersion crtDetails = resolver.latest(crtOwner, crtRepository);
                 final String strFeedback = String.format("For given GitHub repository %s relevant information is: {%s}",
