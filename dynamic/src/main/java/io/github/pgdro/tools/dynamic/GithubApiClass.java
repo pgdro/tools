@@ -3,6 +3,9 @@ package io.github.pgdro.tools.dynamic;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.remote.RequestClass;
 import java.net.http.HttpResponse;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -38,6 +41,7 @@ public final class GithubApiClass {
         NEWEST_TAG
     }
 
+    /** Record for Version details */
     public record LatestVersion(
             String tag,
             Instant timestamp,
@@ -54,6 +58,37 @@ public final class GithubApiClass {
     public JsonNode assets(final String owner, final String repo) {
         final JsonNode release = latestReleaseAsJsonNode(owner, repo);
         return release.get("assets");
+    }
+
+    /**
+     * Download file from release assets
+     * @param owner Github repository Owner
+     * @param repo Github repository Name
+     * @param fileName input file name to search for
+     * @param outDir output folder to store downloaded file
+     */
+    public void downloadFileFromReleaseAssets(
+            final String owner,
+            final String repo,
+            final String fileName,
+            final Path outDir) {
+        final PathMatcher matcherFile = FileSystems.getDefault().getPathMatcher("glob:" + fileName);
+        final JsonNode jnAssets = assets(owner, repo);
+        for (JsonNode asset : jnAssets) {
+            final String assetName = asset.get("name").asString();
+            if (!matcherFile.matches(Path.of(assetName))) {
+                continue;
+            }
+            final String apiUrl = asset.get("url").asString();
+            final Path fileLocal = outDir.resolve(assetName);
+            RequestClass.RequestsGitHubSubClass.downloadBinaryFile(apiUrl, fileLocal);
+            final String strFeedbackX = String.format(
+                    "For the GitHub repository %s/%s the file named %s was downloaded",
+                    owner,
+                    repo,
+                    fileLocal);
+            LogExposureClass.LOGGER.info(strFeedbackX);
+        }
     }
 
     /**
@@ -151,6 +186,13 @@ public final class GithubApiClass {
             LogExposureClass.LOGGER.error(strFeedbackErr);
         }
         return versReturn;
+    }
+
+    /**
+     * Downloading logic
+     */
+    private final class DownlodingSubClass {
+
     }
 
     /**

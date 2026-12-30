@@ -38,6 +38,13 @@ public final class ProjectClass {
     private static final Map<String, Object> POM_MAP = new ConcurrentHashMap<>();
 
     /**
+     * Constructor
+     */
+    private ProjectClass() {
+        // intentionally left blank
+    }
+
+    /**
      * retrieving first Developer within Project Model
      * @return String with first developer value
      */
@@ -186,13 +193,6 @@ public final class ProjectClass {
             setParentPomFile("/tools-pom.xml");
         }
         loadProjectModel();
-    }
-
-    /**
-     * Constructor
-     */
-    private ProjectClass() {
-        // intentionally left blank
     }
 
     /**

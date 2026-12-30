@@ -165,7 +165,7 @@ public final class MavenCentralInformationRetrievalClass {
      */
     private static String getVersionFromMavenCentralRepository(final boolean onlyStable) {
         String strFoundVersion = "";
-        assert urlPackageRoot != null;
+        assert urlPackageRoot != null : "URL for package root should not be null";
         try (InputStream inStream = urlPackageRoot.openStream()) {
             final Document doc = SecureXmlParserClass.getDocumentFromInputStream(inStream);
             if (doc != null) {

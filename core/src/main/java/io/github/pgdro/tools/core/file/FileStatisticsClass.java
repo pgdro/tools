@@ -117,7 +117,7 @@ public final class FileStatisticsClass {
         try (DigestInputStream dis = new DigestInputStream(inStream, digest)) {
             // Read and discard all data while updating the digest
             dis.transferTo(OutputStream.nullOutputStream());
-            assert digest != null;
+            assert digest != null : "DigestInputStream should not be null";
             final byte[] hashBytes = digest.digest();
             for (final byte byteVar : hashBytes) {
                 sbChecksumValue.append(String.format("%02x", byteVar));

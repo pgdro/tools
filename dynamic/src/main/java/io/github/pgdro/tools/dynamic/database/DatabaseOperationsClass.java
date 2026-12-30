@@ -716,7 +716,7 @@ public final class DatabaseOperationsClass {
             }
             final String strFetchType = rsProperties.get(STR_FETCH_TYPE).toString();
             try (ResultSet rsStandard = executeCustomQuery(objStatement, strPurpose, strQueryToUse, queryProperties)) {
-                assert rsStandard != null;
+                assert rsStandard != null : "ResultSet should not be null for disecting its content...";
                 listReturn = switch (strFetchType) {
                     case "Structure" -> getResultSetColumnStructure(rsStandard);
                     case STR_VALUES  -> getResultSetColumnValuesWithNullCheck(rsStandard);

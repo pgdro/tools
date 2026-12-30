@@ -121,7 +121,7 @@ public final class DatabaseSpecificMySqlClass {
      */
     public static void performMySqlPreDefinedAction(final String strWhich, final Properties givenProperties) {
         try (Connection objConnection = getMySqlConnection(givenProperties, "mysql")) {
-            assert objConnection != null;
+            assert objConnection != null : "MySQL Connection should not be null";
             try (Statement objStatement = ConnectivitySubClass.createSqlStatement(STR_DB_MYSQL, objConnection)) {
                 final List<Properties> listProps = getMySqlPreDefinedInformation(
                         objStatement,

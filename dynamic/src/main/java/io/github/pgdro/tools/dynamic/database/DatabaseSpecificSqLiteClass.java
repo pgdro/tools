@@ -152,7 +152,7 @@ public final class DatabaseSpecificSqLiteClass {
         final Properties objProperties = new Properties();
         List<Properties> listReturn = new ArrayList<>();
         try (Connection objConnection = getSqLiteConnection()) {
-            assert objConnection != null;
+            assert objConnection != null : "SQLite connection should not be null";
             try (Statement objStatement = ConnectivitySubClass.createSqlStatement(
                     ConfigurationClass.STR_SQLITE,
                     objConnection);

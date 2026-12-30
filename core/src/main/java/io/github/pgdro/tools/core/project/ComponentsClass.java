@@ -4,11 +4,13 @@ import io.github.pgdro.tools.core.BasicStructuresClass;
 import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import java.io.File;
+import java.lang.module.ModuleDescriptor;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Plugin;
@@ -148,6 +150,13 @@ public final class ComponentsClass {
         /* default */ public static final String STR_PLUGINS_BUILD = "BuildPlugins";
         /** constant for Profile Plugins */
         /* default */ public static final String STR_PLUGINS_PRFLE = "ProfilePlugins";
+
+        /**
+         * Constructor
+         */
+        private ApplicationSubClass() {
+            // intentionally left blank
+        }
 
         /**
          * Application details
@@ -293,23 +302,23 @@ public final class ComponentsClass {
          * @return Map with modules name and its version
          */
         public static Map<String, Object> getProjectModuleLibraries() {
-            // Initialize the concurrent map
             final Map<String, Object> moduleMap = new ConcurrentHashMap<>();
-            // Get the boot layer (the primary module layer)
-            ModuleLayer.boot().modules().forEach(module -> {
-                final String strName = module.getName();
-                final String strVersion = module.getDescriptor().toNameAndVersion()
-                        .substring(strName.length() + 1);
-                moduleMap.put(strName, strVersion);
-            });
+            final ModuleLayer layer = ModuleLayer.boot();
+            final Set<Module> modules = layer.modules();
+            for (final Module module : modules) {
+                putModule(moduleMap, module);
+            }
             return moduleMap;
         }
 
-        /**
-         * Constructor
-         */
-        private ApplicationSubClass() {
-            // intentionally left blank
+        private static void putModule(final Map<String, Object> target, final Module module) {
+            final String name = module.getName();
+            final ModuleDescriptor descriptor = module.getDescriptor();
+            target.put(name, versionOf(descriptor));
+        }
+
+        private static String versionOf(final ModuleDescriptor descriptor) {
+            return descriptor.rawVersion().orElse("");
         }
 
     }

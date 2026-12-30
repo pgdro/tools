@@ -92,7 +92,7 @@ public final class ZoneDataServiceClass {
      */
     private static void loadIanaZones() {
         try (InputStream inputStream = ZoneDataServiceClass.class.getResourceAsStream(TZ_FILE)) {
-            assert inputStream != null;
+            assert inputStream != null : "InputStream for TimeZone file should not be null";
             try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
                 BufferedReader bReader = new BufferedReader(inputStreamReader)) {
                 bReader.lines()
