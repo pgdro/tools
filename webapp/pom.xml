@@ -18,6 +18,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>info.picocli</groupId>
+            <artifactId>picocli</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.github.pgdro</groupId>
             <artifactId>core</artifactId>
             <version>${revision}</version>
@@ -31,6 +35,14 @@
             <groupId>io.github.pgdro</groupId>
             <artifactId>oshi</artifactId>
             <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.undertow</groupId>
+            <artifactId>undertow-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>

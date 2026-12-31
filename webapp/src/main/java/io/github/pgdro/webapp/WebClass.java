@@ -1,8 +1,6 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
 package io.github.pgdro.webapp;
 
-import gg.jte.TemplateEngine;
-import gg.jte.output.Utf8ByteOutput;
 import io.github.pgdro.oshi.EnvironmentCapturingAssembleClass;
 import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.file.FileInfoClass;
@@ -12,12 +10,10 @@ import io.github.pgdro.tools.core.time.TimingClass;
 import io.github.pgdro.tools.core.web.HtmlClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseSpecificSqLiteClass;
 import io.github.pgdro.tools.dynamic.web.undertow.JavaTemplateRenderingClass;
+import io.github.pgdro.tools.dynamic.web.undertow.JavaTemplateRenderingClass.ParametersRecord;
 import io.github.pgdro.tools.dynamic.web.undertow.UndertowParametersClass;
 import io.github.pgdro.tools.dynamic.web.undertow.UndertowServerClass;
-import io.undertow.io.Sender;
 import io.undertow.server.HttpHandler;
-import io.undertow.server.HttpServerExchange;
-import io.undertow.util.HeaderMap;
 import java.nio.file.Path;
 import java.time.ZonedDateTime;
 import java.util.Arrays;
@@ -89,44 +85,6 @@ public final class WebClass {
     }
 
     /**
-     * Handle HTML content
-     * @param inExchange input Exchange
-     * @param page id for the content
-     */
-    private static void handleHtmlContent(
-            final HttpServerExchange inExchange,
-            final String page,
-            final String inPortNumber) {
-        JavaTemplateRenderingClass.setContentDispositionAndTypeValuesForHtmlContent();
-        UndertowServerClass.handleCommonThings(inExchange);
-        final TemplateEngine templateEngine = UndertowServerClass.createTemplateEngine();
-        final Utf8ByteOutput output = new Utf8ByteOutput();
-        JavaTemplateRenderingClass.setOutput(output);
-        packAllParameters(page, inPortNumber);
-        JavaTemplateRenderingClass.renderTemplate(templateEngine, "standard.jte");
-    }
-
-    /**
-     * Handle JSON content with Environment details
-     * @param inExchange input Exchange
-     */
-    private static void handleJsonContent(final @NonNull HttpServerExchange inExchange) {
-        final String jsonEnvironment = EnvironmentCapturingAssembleClass.packageCurrentEnvironmentDetailsIntoJson();
-        final Utf8ByteOutput outputJson = new Utf8ByteOutput();
-        outputJson.writeContent(jsonEnvironment);
-        JavaTemplateRenderingClass.setOutput(outputJson);
-        JavaTemplateRenderingClass.setContentTypeValue("application/json");
-        final String strContentDisp = String.format("attachment; filename=\"environment__%s__%s.json\";",
-                EnvironmentCapturingAssembleClass.getComputerName("UNNAMED_COMPUTER"),
-                TimingClass.getCurrentDateTimeUniveralTimeCoordination().replaceAll("[-:\\s\\.]", "_"));
-        JavaTemplateRenderingClass.setContentDisposition(strContentDisp);
-        final HeaderMap header = inExchange.getResponseHeaders();
-        JavaTemplateRenderingClass.handleResponseHeader(header);
-        final Sender response = inExchange.getResponseSender();
-        JavaTemplateRenderingClass.handleRawResponseSender(response, jsonEnvironment);
-    }
-
-    /**
      * Handle web content
      * @return PathHandler web content
      */
@@ -139,14 +97,25 @@ public final class WebClass {
             final String page = UndertowParametersClass.getPageParameter();
             final String jsonPage = "downloadEnvironmentDetailsAsJSONfile";
             if (jsonPage.equalsIgnoreCase(page)) {
-                handleJsonContent(exchange);
+                final String jsonEnvironment =
+                        EnvironmentCapturingAssembleClass.packageCurrentEnvironmentDetailsIntoJson();
+                final String strContentDisp = String.format("attachment; filename=\"environment__%s__%s.json\";",
+                        EnvironmentCapturingAssembleClass.getComputerName("UNNAMED_COMPUTER"),
+                        TimingClass.getCurrentDateTimeUniveralTimeCoordination().replaceAll("[-:\\s\\.]", "_"));
+                JavaTemplateRenderingClass
+                        .ContentHandlingSubClass
+                        .handleJsonContent(exchange, jsonEnvironment, strContentDisp);
             } else {
-                handleHtmlContent(exchange, page, inPortNumber);
+                JavaTemplateRenderingClass.setContentDispositionAndTypeValuesForHtmlContent();
+                UndertowServerClass.handleCommonThings(exchange);
+                JavaTemplateRenderingClass.setOutput("");
+                packAllParameters(page, inPortNumber);
+                JavaTemplateRenderingClass.renderTemplate("standard.jte");
             }
             final ZonedDateTime stopWebTimeStamp = TimingClass.getCurrentZonedDateTime();
             final String strFeedbackEnd = TimingClass.LogSubClass.logDuration(startWebTimeStamp,
                     stopWebTimeStamp,
-                    String.format("Page %s processing got completed", page));
+                    String.format("Dynamic part for the page %s processed successfuly", page));
             LogExposureClass.LOGGER.info(strFeedbackEnd);
         };
     }
@@ -155,26 +124,26 @@ public final class WebClass {
      * Packing all parameters to Template
      */
     private static void packAllParameters(final String page, final String inPortNumber) {
-        final gg.jte.Content cHeaderTags = output
-                -> output.writeContent("<link rel=\"stylesheet\" href=\"/web/static/sr.css\">");
-        JavaTemplateRenderingClass.packParameter("headerTags", cHeaderTags);
-        JavaTemplateRenderingClass.packParameter("page", page);
-        JavaTemplateRenderingClass.packParameter("portNumber", inPortNumber);
+        final String outHeaderTags = "<link rel=\"stylesheet\" href=\"/web/static/sr.css\">";
         String title = page;
         if (!ConfigurationClass.STR_LOCALIZATION.equalsIgnoreCase(page)) {
             final Map<String, String> menuEntry = MAP_MENU.get(page);
             title = menuEntry != null ? menuEntry.getOrDefault(ConfigurationClass.STR_TITLE, page) : page;
         }
-        JavaTemplateRenderingClass.packParameter("title", title);
-        final gg.jte.Content myMenu = output -> output.writeContent(HtmlClass.buildMenuString(MAP_MENU));
-        JavaTemplateRenderingClass.packParameter("menu", myMenu);
+        final String outMenu = HtmlClass.buildMenuString(MAP_MENU);
         final WebInfoContextSubClass classInfo = new WebInfoContextSubClass();
-        final gg.jte.Content infoContext = output -> output.writeContent(classInfo.dispatchPageInfoContext(page));
-        JavaTemplateRenderingClass.packParameter("infoContext", infoContext);
-        final WebBodyClass classBody  = new WebBodyClass();
-        final gg.jte.Content bodyContent = output -> output.writeContent(classBody.dispatchPageBody(page));
-        JavaTemplateRenderingClass.packParameter("mainContent", bodyContent);
-        JavaTemplateRenderingClass.packCommonParameters();
+        final String outContext = classInfo.dispatchPageInfoContext(page);
+        final WebBodyClass classBody = new WebBodyClass();
+        final String outBody = classBody.dispatchPageBody(page);
+        final ParametersRecord outParameters = new ParametersRecord(
+                outHeaderTags,
+                page,
+                inPortNumber,
+                title,
+                outMenu,
+                outContext,
+                outBody);
+        JavaTemplateRenderingClass.packStandardTemplateParameters(outParameters);
     }
 
     /**

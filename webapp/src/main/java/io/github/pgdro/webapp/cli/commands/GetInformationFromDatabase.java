@@ -1,18 +1,15 @@
 package io.github.pgdro.webapp.cli.commands;
 
-import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.InteractiveInputClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseSpecificMySqlClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseSpecificSnowflakeClass;
-import io.github.pgdro.tools.dynamic.json.JsonOperationsClass;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Properties;
 import org.jspecify.annotations.NonNull;
 import picocli.CommandLine;
-import tools.jackson.databind.JsonNode;
 
 /**
  * clean files older than a given number of days
@@ -83,18 +80,6 @@ public class GetInformationFromDatabase implements Runnable {
         }
     }
 
-    private static @NonNull Properties getEnvironmentVariableValueForMySql() {
-        final Properties properties = new Properties();
-        final String envValue = ConfigurationClass.getEnvironmentVariableValue("MYSQL");
-        final JsonNode ndMySql = JsonOperationsClass.getJsonFileNodes(envValue);
-        properties.put("ServerName", JsonOperationsClass.getJsonValue(ndMySql, "/ServerName"));
-        properties.put("Port", JsonOperationsClass.getJsonValue(ndMySql, "/Port"));
-        properties.put("Username", JsonOperationsClass.getJsonValue(ndMySql, "/Username"));
-        properties.put("Password", JsonOperationsClass.getJsonValue(ndMySql, "/Password"));
-        properties.put("ServerTimezone", JsonOperationsClass.getJsonValue(ndMySql, "/ServerTimezone"));
-        return properties;
-    }
-
     /**
      * Action logic
      *
@@ -104,7 +89,7 @@ public class GetInformationFromDatabase implements Runnable {
         Properties properties = new Properties();
         switch (strDatabaseType) {
             case "MySQL":
-                properties = getEnvironmentVariableValueForMySql();
+                properties = DatabaseSpecificMySqlClass.getEnvironmentVariableValueForMySql();
                 DatabaseSpecificMySqlClass.performMySqlPreDefinedAction(strLclInfoType, properties);
                 break;
             case "Snowflake":

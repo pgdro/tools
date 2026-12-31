@@ -1,5 +1,6 @@
 package io.github.pgdro.tools.dynamic.web.undertow;
 
+import gg.jte.Content;
 import gg.jte.TemplateEngine;
 import gg.jte.output.Utf8ByteOutput;
 import io.github.pgdro.tools.core.time.TimingClass;
@@ -11,6 +12,7 @@ import io.undertow.util.Headers;
 import java.nio.ByteBuffer;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Template management
@@ -30,6 +32,21 @@ public final class JavaTemplateRenderingClass {
     private static Utf8ByteOutput output;
     /** page parameters variable */
     private static final Map<String, Object> TEMPLATE_PARAMS = new ConcurrentHashMap<>();
+
+    /** Record for Parameters */
+    /* default */ public record ParametersRecord(
+            String headerTags,
+            String pageId,
+            String port,
+            String title,
+            String menu,
+            String context,
+            String body) {}
+
+    // Private constructor to prevent instantiation
+    private JavaTemplateRenderingClass() {
+        // intentional empty
+    }
 
     /**
      * Getter for parameterPage
@@ -70,9 +87,20 @@ public final class JavaTemplateRenderingClass {
     /**
      * Common parameters packing
      */
-    public static void packCommonParameters() {
+    public static void packStandardTemplateParameters(final ParametersRecord inParameters) {
+        final Content cHeaderTags = localOutput -> localOutput.writeContent(inParameters.headerTags);
+        packParameter("headerTags", cHeaderTags);
+        packParameter("page", inParameters.pageId);
+        packParameter("portNumber", inParameters.port);
+        packParameter("title", inParameters.title);
+        final Content myMenu = localOutput -> localOutput.writeContent(inParameters.menu);
+        packParameter("menu", myMenu);
+        final Content infoContext = localOutput -> localOutput.writeContent(inParameters.context);
+        packParameter("infoContext", infoContext);
+        final Content bodyContent = localOutput -> localOutput.writeContent(inParameters.body);
+        packParameter("mainContent", bodyContent);
         final String sessionTimeZone = UndertowSessionClass.getSession().getAttribute("TZ").toString();
-        final gg.jte.Content selectTimeZones = crtOutput
+        final Content selectTimeZones = crtOutput
                 -> crtOutput.writeContent(HtmlClass.buildTimeZoneSelect(sessionTimeZone));
         packParameter("timeZoneSelect", selectTimeZones);
         packParameter("currentPageQuery", getCurrentPageQuery());
@@ -94,10 +122,10 @@ public final class JavaTemplateRenderingClass {
 
     /**
      * Helper method with explicit typing to handle rendering
-     * @param engine template pointer
      * @param fileName name of file for template
      */
-    public static void renderTemplate(final TemplateEngine engine, final String fileName) {
+    public static void renderTemplate(final String fileName) {
+        final TemplateEngine engine = UndertowServerClass.createTemplateEngine();
         engine.render(fileName, TEMPLATE_PARAMS, output);
         final HeaderMap header = exchange.getResponseHeaders();
         handleResponseHeader(header);
@@ -141,13 +169,49 @@ public final class JavaTemplateRenderingClass {
      * Setter for output
      * @param inOutput Output
      */
-    public static void setOutput(final Utf8ByteOutput inOutput) {
-       output = inOutput;
+    public static void setOutput(final String inOutput) {
+        final Utf8ByteOutput outputUtf8 = new Utf8ByteOutput();
+        outputUtf8.writeContent(inOutput);
+        output = outputUtf8;
     }
 
-    // Private constructor to prevent instantiation
-    private JavaTemplateRenderingClass() {
-        // intentional empty
+    /**
+     * Web content
+     */
+    public static final class ContentHandlingSubClass {
+
+        // Private constructor to prevent instantiation
+        private ContentHandlingSubClass() {
+            // intentional empty
+        }
+
+        /**
+         * Handle JSON content with Environment details
+         * @param inExchange input Exchange
+         */
+        public static void handleJsonContent(
+                final @NonNull HttpServerExchange inExchange,
+                final String inJsonContent) {
+            handleJsonContent(inExchange, inJsonContent, DFLT_CTNT_DISP);
+        }
+
+        /**
+         * Handle JSON content with Environment details
+         * @param inExchange input Exchange
+         */
+        public static void handleJsonContent(
+                final @NonNull HttpServerExchange inExchange,
+                final String inJsonContent,
+                final String inContentDisp) {
+            setOutput(inJsonContent);
+            setContentTypeValue("application/json");
+            setContentDisposition(inContentDisp);
+            final HeaderMap header = inExchange.getResponseHeaders();
+            handleResponseHeader(header);
+            final Sender response = inExchange.getResponseSender();
+            handleRawResponseSender(response, inJsonContent);
+        }
+
     }
 
 }

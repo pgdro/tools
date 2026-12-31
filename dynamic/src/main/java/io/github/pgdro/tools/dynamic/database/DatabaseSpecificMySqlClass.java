@@ -2,10 +2,12 @@
 package io.github.pgdro.tools.dynamic.database;
 
 import io.github.pgdro.tools.core.BasicStructuresClass;
+import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.StringingClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseOperationsClass.ConnectivitySubClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseOperationsClass.ResultSettingSubClass;
+import io.github.pgdro.tools.dynamic.json.JsonOperationsClass;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -13,16 +15,31 @@ import java.sql.Statement;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
-
+import org.jspecify.annotations.NonNull;
+import tools.jackson.databind.JsonNode;
 
 /**
  * MySQL methods
  */
 public final class DatabaseSpecificMySqlClass {
-    /**
-     * Database MySQL
-     */
+    /** Database MySQL */
     public static final String STR_DB_MYSQL = "MySQL";
+
+    /**
+     * MySQL server setting as Environment variable reading logic
+     * @return Properties
+     */
+    public static @NonNull Properties getEnvironmentVariableValueForMySql() {
+        final Properties properties = new Properties();
+        final String envValue = ConfigurationClass.getEnvironmentVariableValue("MYSQL");
+        final JsonNode ndMySql = JsonOperationsClass.getJsonFileNodes(envValue);
+        properties.put("ServerName", JsonOperationsClass.getJsonValue(ndMySql, "/ServerName"));
+        properties.put("Port", JsonOperationsClass.getJsonValue(ndMySql, "/Port"));
+        properties.put("Username", JsonOperationsClass.getJsonValue(ndMySql, "/Username"));
+        properties.put("Password", JsonOperationsClass.getJsonValue(ndMySql, "/Password"));
+        properties.put("ServerTimezone", JsonOperationsClass.getJsonValue(ndMySql, "/ServerTimezone"));
+        return properties;
+    }
 
     /**
      * Initiate a MySQL connection with Instance properties and DB specified
