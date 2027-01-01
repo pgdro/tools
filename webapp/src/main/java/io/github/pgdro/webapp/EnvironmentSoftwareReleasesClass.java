@@ -1,5 +1,5 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
-package io.github.pgdro.oshi;
+package io.github.pgdro.webapp;
 
 import io.github.pgdro.tools.core.BasicStructuresClass;
 import io.github.pgdro.tools.core.ConfigurationClass;
@@ -126,9 +126,10 @@ public final class EnvironmentSoftwareReleasesClass {
              Statement objStatement = DatabaseOperationsClass.ConnectivitySubClass.createSqlStatement(
                      ConfigurationClass.STR_SQLITE,
                      objConnection)) {
-            final String queryToUse = DatabaseOperationsClass.getPreDefinedQuery(
+            final String rawQuery = DatabaseOperationsClass.getPreDefinedQuery(
                     ConfigurationClass.STR_SQLITE,
-                    "ReleasesListProductBranches");
+                    "ReleasesListProductBranches.sql");
+            final String queryToUse = String.format(rawQuery, "");
             final Properties rsProperties = DatabaseOperationsClass.packageResultSetProperties(
                     "Software Releases",
                     queryToUse);

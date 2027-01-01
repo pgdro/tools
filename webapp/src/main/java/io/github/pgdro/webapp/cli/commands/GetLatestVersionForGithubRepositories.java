@@ -113,16 +113,18 @@ public class GetLatestVersionForGithubRepositories implements Runnable {
     @Override
     public void run() {
         initiate();
-        final String strFilter = ReleasesMaintenanceClass.buildFilterValue(repositories);
+        final String strFilterValue = ReleasesMaintenanceClass.buildFilterValue(repositories);
+        final String strPurpose = "List Github repositories within local database "
+                + "for newer version check and update if found";
+        final Properties rsProperties = ReleasesMaintenanceClass.buildPropertiesWithRelevantDetails(
+                ReleasesMaintenanceClass.filterTypeEnum.GITHUB_REPOS,
+                strFilterValue,
+                strPurpose);
         // initiate SQLite connection and statement
         try (Connection sqLiteConnection = DatabaseSpecificSqLiteClass.getSqLiteConnection();
                 Statement sqLiteStatement = DatabaseOperationsClass.ConnectivitySubClass.createSqlStatement(
                         ConfigurationClass.STR_SQLITE,
                         sqLiteConnection)) {
-            final Properties rsProperties = ReleasesMaintenanceClass.buildPropertiesRelevantReleaseDetails(
-                    strFilter,
-                    "GithubPackageDetails.sql",
-                    "List Github repositories within local database for newer version check and update if found");
             final List<Properties> relevantReleases = DatabaseOperationsClass
                     .ResultSettingSubClass
                     .getResultSetStandardized(sqLiteStatement, rsProperties, new Properties());

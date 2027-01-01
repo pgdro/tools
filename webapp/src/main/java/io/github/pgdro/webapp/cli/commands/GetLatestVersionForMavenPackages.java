@@ -49,16 +49,18 @@ public class GetLatestVersionForMavenPackages implements Runnable {
     @Override
     public void run() {
         DatabaseSpecificSqLiteClass.setInternalDatabase(optLocalDbFile.getLocalDbFile());
-        final String strFilter = ReleasesMaintenanceClass.buildFilterValue(packageNames);
+        final String strFilterValue = ReleasesMaintenanceClass.buildFilterValue(packageNames);
+        final String strPurpose = "List Maven packages within local database "
+                + "for latest version check and update if newer found";
+        final Properties rsProperties = ReleasesMaintenanceClass.buildPropertiesWithRelevantDetails(
+                ReleasesMaintenanceClass.filterTypeEnum.MAVEN_PACKAGES,
+                strFilterValue,
+                strPurpose);
         // initiate SQLite connection and statement
         try (Connection sqLiteConnection = DatabaseSpecificSqLiteClass.getSqLiteConnection();
                 Statement sqLiteStatement = DatabaseOperationsClass.ConnectivitySubClass.createSqlStatement(
                         ConfigurationClass.STR_SQLITE,
                         sqLiteConnection)) {
-            final Properties rsProperties = ReleasesMaintenanceClass.buildPropertiesRelevantReleaseDetails(
-                    strFilter,
-                    "MavenPackageDetails.sql",
-                    "List Maven packages within local database for latest version check and update if newer found");
             final List<Properties> mavenPackages = DatabaseOperationsClass
                     .ResultSettingSubClass
                     .getResultSetStandardized(sqLiteStatement, rsProperties, new Properties());

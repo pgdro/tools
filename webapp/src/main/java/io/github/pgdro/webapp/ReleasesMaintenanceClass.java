@@ -21,6 +21,12 @@ public final class ReleasesMaintenanceClass {
     /** Cached time zones */
     private static final Map<String, DbStructureRecord> CACHE = new ConcurrentHashMap<>();
 
+    /** Enumeration for types of Time-stamp */
+    public enum filterTypeEnum {
+        GITHUB_REPOS,
+        MAVEN_PACKAGES
+    }
+
     /** Record for ZoneInfo */
     /* default */ public record DbStructureRecord(
         String rawFileNameGet,
@@ -71,6 +77,35 @@ public final class ReleasesMaintenanceClass {
         final String strQueryToUse = String.format(
                 DatabaseOperationsClass.getPreDefinedQuery(ConfigurationClass.STR_SQLITE, sqlQuery),
                 strFilter);
+        LogExposureClass.LOGGER.info(strQueryToUse);
+        final Properties rsProperties = new Properties();
+        rsProperties.put(DatabaseOperationsClass.STR_PURPOSE, strPurpose);
+        rsProperties.put(DatabaseOperationsClass.STR_QUERY2USE, strQueryToUse);
+        return rsProperties;
+    }
+
+    /**
+     * Preparing Properties for DB relevant details retrieval
+     * @param strFilterValue input Filter value
+     * @return Properties
+     */
+    public static Properties buildPropertiesWithRelevantDetails(
+            final filterTypeEnum strFilterType,
+            final String strFilterValue,
+            final String strPurpose) {
+        final String strFilter = switch (strFilterType) {
+            case GITHUB_REPOS -> """
+            AND JSON_EXTRACT("ci"."ProductJsonDetails", '$.kit') IS NOT NULL
+            AND "p"."GitHubUrl"             IS NOT NULL
+            AND "p"."GitHubPackageName"     """ + strFilterValue;
+            case MAVEN_PACKAGES -> System.lineSeparator() + """
+            AND JSON_EXTRACT("p"."ProductJsonDetails", '$.onlyStable') IS NOT NULL
+            AND "p"."MavenCentralGroupUrl"  IS NOT NULL
+            AND "p"."MavenPackageName"      """ + strFilterValue;
+        };
+        final String rawQuery = DatabaseOperationsClass
+                .getPreDefinedQuery(ConfigurationClass.STR_SQLITE, "ReleasesListProductBranches.sql");
+        final String strQueryToUse = String.format(rawQuery, strFilter);
         LogExposureClass.LOGGER.info(strQueryToUse);
         final Properties rsProperties = new Properties();
         rsProperties.put(DatabaseOperationsClass.STR_PURPOSE, strPurpose);

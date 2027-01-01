@@ -1,10 +1,10 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
 package io.github.pgdro.webapp.cli.commands;
 
-import io.github.pgdro.oshi.EnvironmentCapturingAssembleClass;
 import io.github.pgdro.tools.core.InteractiveInputClass;
 import io.github.pgdro.tools.core.file.FileContentClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
+import io.github.pgdro.webapp.EnvironmentCapturingAssembleClass;
 import picocli.CommandLine;
 import picocli.CommandLine.Mixin;
 

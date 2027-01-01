@@ -20,9 +20,7 @@ import oshi.hardware.NetworkIF.IfOperStatus;
 import oshi.hardware.PhysicalMemory;
 import oshi.hardware.VirtualMemory;
 import oshi.software.os.NetworkParams;
-import oshi.software.os.OperatingSystem;
 import oshi.util.FormatUtil;
-import oshi.util.PlatformEnum;
 
 /**
  * Hardware class
@@ -197,25 +195,6 @@ public final class EnvironmentHardwareClass {
             }
         }
         return arrayAttributes;
-    }
-
-    /**
-     * Operating System details gathered
-     * @return Map
-     */
-    public static @NonNull Map<String, Object> getDetailsAboutOperatingSystem() {
-        final OperatingSystem.OSVersionInfo version = OshiUsageClass.SoftwareSubClass.getOshiVersionInfo();
-        return Map.of(
-                "Architecture", System.getProperty("os.arch",
-                        EnvironmentCapturingAssembleClass.STR_INSTEAD_NULL),
-                "Build", version.getBuildNumber() == null ? "" : version.getBuildNumber(),
-                "Code", version.getCodeName() == null ? "" : version.getCodeName(),
-                "Family", OshiUsageClass.SoftwareSubClass.getOshiFamily(),
-                ConfigurationClass.STR_MANUFACTURER, OshiUsageClass.SoftwareSubClass.getOshiManufacturer(),
-                ConfigurationClass.STR_NAME, System.getProperty("os.name",
-                        EnvironmentCapturingAssembleClass.STR_INSTEAD_NULL),
-                "Platform", PlatformEnum.getCurrentPlatform().toString(),
-                ConfigurationClass.STR_VERSION, version.getVersion() == null ? "" : version.getVersion());
     }
 
     /**

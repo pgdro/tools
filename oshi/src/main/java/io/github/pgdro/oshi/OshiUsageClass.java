@@ -6,6 +6,7 @@ import io.github.pgdro.tools.core.ConfigurationClass;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.NonNull;
 import oshi.ffm.SystemInfo;
@@ -259,8 +260,21 @@ public final class OshiUsageClass {
          * get Version information
          * @return OperatingSystem.OSVersionInfo
          */
-        public static OperatingSystem.@NonNull OSVersionInfo getOshiVersionInfo() {
+        private static OperatingSystem.@NonNull OSVersionInfo getOshiVersionInfo() {
             return getOshiSoftware().getVersionInfo();
+        }
+
+        /**
+         * Operating System version details into Properties
+         * @return Properties
+         */
+        public static Properties getOshiVersionInfoIntoProperties() {
+            final OperatingSystem.OSVersionInfo version = getOshiVersionInfo();
+            final Properties outProperties = new Properties();
+            outProperties.put("Build", version.getBuildNumber() == null ? "" : version.getBuildNumber());
+            outProperties.put("Code", version.getCodeName() == null ? "" : version.getCodeName());
+            outProperties.put(ConfigurationClass.STR_VERSION, version.getVersion() == null ? "" : version.getVersion());
+            return outProperties;
         }
 
         /**

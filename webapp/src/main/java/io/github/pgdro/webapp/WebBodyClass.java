@@ -1,8 +1,6 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
 package io.github.pgdro.webapp;
 
-import io.github.pgdro.oshi.EnvironmentCapturingAssembleClass;
-import io.github.pgdro.oshi.EnvironmentSoftwareReleasesClass;
 import io.github.pgdro.tools.core.BasicStructuresClass;
 import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.file.FileStatisticsClass;

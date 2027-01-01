@@ -8,6 +8,8 @@ import io.github.pgdro.tools.core.project.ComponentsClass;
 import io.github.pgdro.tools.core.project.ProjectClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseOperationsClass;
 import io.github.pgdro.tools.dynamic.database.DatabaseSpecificSqLiteClass;
+import io.github.pgdro.webapp.ReleasesMaintenanceClass;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -72,17 +74,13 @@ public class ReflectMavenProjectDependenciesIntoLocalDatabase implements Runnabl
      * @return Properties
      */
     private static Properties buildPropertiesWithRelevantMavenPackageDetails() {
-        final String strFilter = buildMandatoryPackageNameFiltering();
-        final String strQueryToUse = String.format(
-                DatabaseOperationsClass.getPreDefinedQuery(ConfigurationClass.STR_SQLITE,
-                        "MavenPackageDependencies.sql"),
-                strFilter);
-        LogExposureClass.LOGGER.info(strQueryToUse);
-        final Properties rsProperties = new Properties();
-        rsProperties.put(DatabaseOperationsClass.STR_PURPOSE,
-                "List Maven packages within local database for latest version check to scan for dependencies");
-        rsProperties.put(DatabaseOperationsClass.STR_QUERY2USE, strQueryToUse);
-        return rsProperties;
+        final String strFilterValue = buildMandatoryPackageNameFiltering();
+        final String strPurpose = "List Maven packages within local database "
+                + "for latest version check to scan for dependencies";
+        return ReleasesMaintenanceClass.buildPropertiesWithRelevantDetails(
+                ReleasesMaintenanceClass.filterTypeEnum.MAVEN_PACKAGES,
+                strFilterValue,
+                strPurpose);
     }
 
     /**

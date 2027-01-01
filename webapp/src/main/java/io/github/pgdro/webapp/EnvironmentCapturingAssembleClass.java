@@ -1,12 +1,15 @@
 /** Copyright 2026 Daniel-Gheorghe Popiniuc */
-package io.github.pgdro.oshi;
+package io.github.pgdro.webapp;
 
+import io.github.pgdro.oshi.EnvironmentHardwareClass;
+import io.github.pgdro.oshi.OshiUsageClass;
 import io.github.pgdro.tools.core.BasicStructuresClass;
 import io.github.pgdro.tools.core.ConfigurationClass;
 import io.github.pgdro.tools.core.ShellingClass;
 import io.github.pgdro.tools.core.StringingClass;
 import io.github.pgdro.tools.core.log.LogExposureClass;
 import io.github.pgdro.tools.core.project.ComponentsClass;
+import oshi.util.PlatformEnum;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -94,8 +97,7 @@ public final class EnvironmentCapturingAssembleClass {
     private static Map<String, Object> gatherSoftwareDetails() {
         return Map.of(
                 "Java", BasicStructuresClass.ListAndMapSubClass.getMapIntoJsonString(gatherJavaDetails()),
-                "OS", BasicStructuresClass.ListAndMapSubClass.getMapIntoJsonString(
-                        EnvironmentHardwareClass.getDetailsAboutOperatingSystem()),
+                "OS", BasicStructuresClass.ListAndMapSubClass.getMapIntoJsonString(getDetailsAboutOperatingSystem()),
                 "Network", BasicStructuresClass.ListAndMapSubClass.getMapIntoJsonString(
                         EnvironmentHardwareClass.getDetailsAboutNetwork()),
                 "Storage", BasicStructuresClass.ListAndMapSubClass.getMapIntoJsonString(
@@ -116,6 +118,24 @@ public final class EnvironmentCapturingAssembleClass {
             strComputer = strInsteadOfNull;
         }
         return strComputer;
+    }
+
+    /**
+     * Operating System details gathered
+     * @return Map
+     */
+    public static @NonNull Map<String, Object> getDetailsAboutOperatingSystem() {
+        final Properties versionProps = OshiUsageClass.SoftwareSubClass.getOshiVersionInfoIntoProperties();
+        return Map.of(
+                "Architecture", System.getProperty("os.arch", EnvironmentCapturingAssembleClass.STR_INSTEAD_NULL),
+                "Build", versionProps.getProperty("Build"),
+                "Code", versionProps.getProperty("Code"),
+                "Family", OshiUsageClass.SoftwareSubClass.getOshiFamily(),
+                ConfigurationClass.STR_MANUFACTURER, OshiUsageClass.SoftwareSubClass.getOshiManufacturer(),
+                ConfigurationClass.STR_NAME, System.getProperty("os.name",
+                        EnvironmentCapturingAssembleClass.STR_INSTEAD_NULL),
+                "Platform", PlatformEnum.getCurrentPlatform().toString(),
+                ConfigurationClass.STR_VERSION, versionProps.getProperty(ConfigurationClass.STR_VERSION));
     }
 
     /**
@@ -188,7 +208,7 @@ public final class EnvironmentCapturingAssembleClass {
         resultReleases.addAll(BasicStructuresClass.ListAndMapSubClass.convertMapOfStringsIntoListOfProperties(
                 "Software - Java", gatherJavaDetails()));
         resultReleases.addAll(BasicStructuresClass.ListAndMapSubClass.convertMapOfStringsIntoListOfProperties(
-                "Software - OS", EnvironmentHardwareClass.getDetailsAboutOperatingSystem()));
+                "Software - OS", getDetailsAboutOperatingSystem()));
         resultReleases.addAll(BasicStructuresClass.ListAndMapSubClass.convertMapOfStringsIntoListOfProperties(
                 "Software - Network", EnvironmentHardwareClass.getDetailsAboutNetwork()));
         resultReleases.addAll(BasicStructuresClass.ListAndMapSubClass.convertMapOfStringsIntoListOfProperties(
